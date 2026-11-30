@@ -4,9 +4,10 @@
 \name{ros.form.model-package}
 \alias{ros.form.model}
 \alias{ros.form.model-package}
-\title{Versioned Regional Observer Scheme Forms}
+\title{Versioned Regional Observer Scheme Forms and References}
 \description{
-Provides longline and purse-seine form definitions for consumers using form.model.
+Provides longline and purse-seine form definitions, catalogue lookup
+settings and verified reference snapshots for consumers.
 }
 \seealso{
 Useful links:
