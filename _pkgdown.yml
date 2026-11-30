@@ -36,8 +36,14 @@ navbar:
         - text: Code of conduct
           href: CODE_OF_CONDUCT.html
 reference:
-  - title: Public API
+  - title: Form definitions
     contents: [ros_form, ros_form_constants]
+  - title: Reference data
+    contents:
+      - ros_lookup_configuration
+      - resolve_ros_lookups
+      - prepare_ros_reference_snapshots
+      - read_ros_references
 articles:
   - title: Practical guides
     navbar: Guides

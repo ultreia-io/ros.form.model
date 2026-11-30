@@ -37,6 +37,15 @@ vignette: >
 
 ### References
 
-A reference binding identifies a catalogue, table and lookup used by a field.
+| Term                | Meaning                                                               |
+|---------------------|-----------------------------------------------------------------------|
+| Catalogue           | An inventory of reference tables and their versions.                   |
+| Reference table     | Rows of values used by form model consumers.                           |
+| Reference binding   | The catalogue, table and lookup used by a field.                       |
+| Lookup              | A table column and its matching settings.                              |
+| Alias               | An alternate value mapped to a canonical value in a reference table.   |
+| Reference snapshot  | Saved reference tables and lookup settings for reuse by consumers.     |
+| Provenance          | The recorded source paths and checksums of reference data.             |
 
-The form model carries the binding; `ros.form.references` supplies lookup policies and reference data.
+ROS code lists and registries are catalogues. The form model declares the
+bindings, and the reference configuration supplies the lookup settings.

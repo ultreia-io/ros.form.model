@@ -1,14 +1,14 @@
 Package: ros.form.model
-Title: Versioned Regional Observer Scheme Forms
+Title: Versioned Regional Observer Scheme Forms and References
 Version: 0.3.0
 Authors@R:
     person("Tony", "Chemit", role = c("aut", "cre", "cph"),
            email = "dev@tchemit.fr",
            comment = c(ORCID = "0009-0007-1802-5256", URL = "https://ultreia.io"))
 Description: Provides versioned Indian Ocean Tuna Commission Regional Observer
-    Scheme definitions for longline and purse-seine workbooks. Exposes physical
-    worksheet layouts, field declarations, and reference requirements through
-    the form.model public API.
+    Scheme form definitions for longline and purse-seine workbooks. Configures
+    catalogue lookups and prepares verified reference snapshots for use by
+    exporters, importers and validators.
 License: GPL-3
 URL: https://ultreia-io.github.io/ros.form.model/,
     https://github.com/ultreia-io/ros.form.model

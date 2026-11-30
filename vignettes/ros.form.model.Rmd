@@ -127,7 +127,7 @@ Row and column numbers are one-based: column 1 is A, column 5 is E.
 
 Use these coordinates to inspect the original Excel form. Loading a definition does not change that form.
 
-A field may also declare allowed values or a reference list. Reference contents are supplied during validation.
+A field may also declare allowed values or a reference binding. The ROS reference data guide explains how to resolve these bindings and prepare the tables used by exporters and validators.
 
 Continue with [ros.form.validation](https://ultreia-io.github.io/ros.form.validation/) to check a submitted form.
 
