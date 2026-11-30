@@ -6,17 +6,30 @@
 
 The files organize functions in one package namespace. You do not source each file separately.
 
-| File                       | Responsibility                               |
-| -------------------------- | -------------------------------------------- |
-| `constants.R`              | Declare supported ROS forms and versions.    |
-| `form.R`                   | Load and check the selected form definition. |
-| `ros.form.model-package.R` | Provide package-level documentation.         |
+| File                       | Responsibility                                      |
+|----------------------------|-----------------------------------------------------|
+| `constants.R`              | Declare supported ROS forms and versions.           |
+| `form.R`                   | Load and check the selected form definition.        |
+| `lookup-configuration.R`   | Read and freeze ROS lookup settings.                |
+| `reference-inputs.R`        | Load verified snapshots and their provenance.       |
+| `reference-snapshots.R`     | Retrieve and save model-selected reference tables.  |
+| `ros.form.model-package.R`  | Provide package-level documentation.                |
 
 ## Form definitions
 
 Versioned definitions live in `inst/models/<version>/`. LL and PS each have their own YAML file.
 
 Keep the form identifiers, version constants and packaged definitions consistent.
+
+## Reference configuration
+
+`inst/references.yaml` declares the catalogue sources and lookup settings.
+
+`inst/references.private.example.yaml` shows how to use an environment variable for catalogue credentials.
+
+Each source provides `catalogue.csv`, `catalogue.yaml` and the data and alias files it declares. Snapshots keep the tables and aliases used by the selected form models.
+
+Use `tools/prepare-reference-snapshots.R` to prepare a shared snapshot from the command line.
 
 ## Local verification
 

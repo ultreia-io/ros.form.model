@@ -12,7 +12,7 @@
 
 ## About this project
 
-> `ros.form.model` supplies versioned ROS form models for consumers of longline and purse-seine data.
+> `ros.form.model` supplies versioned ROS form models and reference configuration for longline and purse-seine data.
 
 Read the [Terminology](https://ultreia-io.github.io/ros.form.model/articles/terminology.html) for the concepts used here.
 
@@ -24,12 +24,13 @@ This package provides LL and PS definitions for versions 3.3.0, 4.0.0, 4.1.0 and
 
 Consumers select an explicit gear and version, then inspect the definition through `form.model`.
 
-Exporters, importers and validators can share the same definition without maintaining their own workbook layouts.
+The package configures the IOTC code lists and ROS registries used by the form models.
+
+Exporters, importers and validators can share the same form definitions and prepare reference snapshots that preserve the required tables, aliases and lookup settings.
 
 ## Related packages
 
-* [form.model](https://github.com/ultreia-io/form.model) reads and checks the form definitions.
-* [ros.form.references](https://github.com/ultreia-io/ros.form.references) supplies ROS catalogues and lookup policies.
+* [form.model](https://github.com/ultreia-io/form.model) reads the form definitions, retrieves catalogue tables and matches reference values.
 * [ros.form.validation](https://github.com/ultreia-io/ros.form.validation) validates submitted forms and produces reports.
 
 ## Installation
@@ -63,7 +64,7 @@ Follow the [Getting started guide](https://ultreia-io.github.io/ros.form.model/a
 
 ## Guides
 
-* [ROS reference data](https://ultreia-io.github.io/ros.form.model/articles/reference-data.html).
+* [ROS reference data](https://ultreia-io.github.io/ros.form.model/articles/reference-data.html) covers catalogue configuration and shared snapshots.
 * [Function reference](https://ultreia-io.github.io/ros.form.model/reference/index.html).
 * [Contributing](https://ultreia-io.github.io/ros.form.model/CONTRIBUTING.html).
 * [Maintainer guide](https://ultreia-io.github.io/ros.form.model/DEVELOPMENT.html).
