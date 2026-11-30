@@ -7,6 +7,8 @@ website_assets <- "pkgdown/assets"
 unlink(website_assets, recursive = TRUE)
 dir.create(website_assets, recursive = TRUE, showWarnings = FALSE)
 
-# Copy form model definitions and the licence without changing their contents.
-if (!all(file.copy(c("inst/models", "LICENSE"), website_assets, recursive = TRUE)))
+# Copy form models, reference configuration and the licence unchanged.
+website_downloads <- c("inst/models", "inst/references.yaml",
+  "inst/references.private.example.yaml", "LICENSE")
+if (!all(file.copy(website_downloads, website_assets, recursive = TRUE)))
   stop("Could not prepare website downloads.", call. = FALSE)
