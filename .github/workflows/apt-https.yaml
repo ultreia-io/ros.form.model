@@ -20,7 +20,7 @@ jobs:
           shopt -s nullglob
           for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.{list,sources}; do
             [[ -f "$source" ]] || continue
-            sed -i -E 's|http://((archive|security)\.ubuntu\.com/ubuntu)|https://\1|g' "$source"
+            sed -i -E 's~http://((archive|security)\.ubuntu\.com/ubuntu)~https://\1~g' "$source"
             grep -E 'https?://' "$source" || true
           done
           indexes=$(mktemp -d)
