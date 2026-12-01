@@ -1,0 +1,29 @@
+name: Diagnostic APT HTTPS
+on:
+  push:
+    branches: [diagnostic/apt-https-46668941690]
+permissions: {}
+jobs:
+  apt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    container:
+      image: rocker/r-ver:latest
+      options: --dns 1.1.1.1
+    steps:
+      - name: Fetch Ubuntu indexes over HTTPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat /etc/os-release
+          R --version | head -1
+          shopt -s nullglob
+          for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.{list,sources}; do
+            [[ -f "$source" ]] || continue
+            sed -i -E 's|http://((archive|security)\.ubuntu\.com/ubuntu)|https://\1|g' "$source"
+            grep -E 'https?://' "$source" || true
+          done
+          indexes=$(mktemp -d)
+          chmod 755 "$indexes"
+          timeout 240 apt-get -o Dir::State::Lists="$indexes" -o Acquire::https::Timeout=15 -o Acquire::http::Timeout=15 -o Acquire::Retries=1 -o APT::Update::Error-Mode=any update
+          ls "$indexes" | grep -E 'security.ubuntu.com.*InRelease|archive.ubuntu.com.*updates.*universe.*Packages'
