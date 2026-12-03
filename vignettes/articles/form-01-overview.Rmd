@@ -1,0 +1,296 @@
+---
+title: "Forms 1 — How ROS form models work"
+output: html_document
+---
+
+A ROS form model describes the structure of an observer workbook in YAML. It specifies which worksheets and fields are expected, which values they accept and how records relate across sheets.
+
+## Design principles
+
+### Model-driven architecture
+
+`ros.form.model` follows a model-driven architecture (MDA). The model is the shared description of a particular gear and form version. Each tool uses the parts of that description it needs for its own task.
+
+| Tool              | How it uses the model                                                                |
+| ----------------- | ------------------------------------------------------------------------------------ |
+| Validator         | Uses field constraints, keys and catalogue bindings to check a submitted workbook.   |
+| Exporter          | Uses the worksheets, fields and layout to write ROS records to a workbook.           |
+| Workbook splitter | Uses keys to keep each trip and its related records together in a separate workbook. |
+
+### Convention over configuration
+
+The model keeps the YAML concise by supplying defaults and deriving settings from the structure of the file.
+
+**For example**
+
+- A catalogue binding uses `severity: error` by default. Set `severity: warning` to report an unmatched value as a warning.
+- In a table worksheet, Excel columns follow the order in which the fields are listed in the YAML model.
+- The catalogue tables used by the model are derived from its field bindings.
+
+### Schema validation
+
+The schema is the contract for the YAML model. It defines which properties are required, which are optional and what values they accept. When a model is loaded, `form.model` checks its structure against the schema identified by `schema_version` and reports the location of invalid declarations.
+
+## Model at a glance
+
+This reduced example from the [longline 4.2.0 model YAML](../models/4.2.0/ll-form.yaml) shows the form identity, both worksheet layouts and catalogue bindings on individual fields.
+
+```yaml
+schema_version: "1.0.0"
+form: {id: ll, version: "4.2.0"}
+sheets:
+  META:
+    layout: {kind: cells}
+    fields:
+      reporting_country_code:
+        location: D20
+        mandatory: true
+        type: string
+        reference: {catalogue: code_lists, table: refs_admin.countries, lookup: code}
+      liaison_officer_email:
+        location: D10
+        mandatory: true
+        type: email
+        reference: {catalogue: registries, table: ros_meta.focal_point, lookup: email}
+  O-INFO:
+    layout: {kind: table, start_row: 5}
+    primary_key: [observed_trip_id]
+    fields:
+      observed_trip_id: {mandatory: true, type: string}
+      observer_trip_details_embarkation_date_time: {type: datetime}
+  G-CONFIG-BRANCHLINES:
+    layout: {kind: table, start_row: 3}
+    parent_key: {sheet: O-INFO}
+    unique_key: [observed_trip_id, branchline_configurations_configuration_id]
+    at_least_one:
+      fields: [branchline_configurations_configuration_id, branchline_configurations_section_id]
+      severity: warning
+    fields:
+      observed_trip_id: {mandatory: true, type: string}
+      branchline_configurations_configuration_id: {type: string}
+      branchline_configurations_section_id: {type: string}
+  E-SET:
+    layout: {kind: table, start_row: 4}
+    parent_key: {sheet: O-INFO}
+    primary_key: [observed_trip_id, set_id]
+    fields:
+      observed_trip_id: {mandatory: true, type: string}
+      set_id: {mandatory: true, type: string}
+      mainline_length_value: {type: number}
+      mainline_length_unit:
+        type: string
+        required_field: mainline_length_value
+        enum: [km, nm]
+```
+
+## Form identity
+
+The top-level `schema_version` identifies the format of the YAML. In `form`, `id` identifies the gear (`ll` or `ps`) and `version` identifies the version of the ROS form model.
+
+```yaml
+schema_version: "1.0.0"
+form: {id: ll, version: "4.2.0"}
+```
+
+## Worksheets and layouts
+
+The `sheets` section contains one entry per worksheet, keyed by its Excel sheet name. Each entry declares its `layout` and `fields`.
+
+ROS form models describe two types of worksheets.
+
+| Type    | Purpose                                                                                   | Example  |
+| ------- | ----------------------------------------------------------------------------------------- | -------- |
+| `cells` | Gives each field a fixed cell.                                                            | `META`   |
+| `table` | Uses one row per record and one column per field. The model specifies the first data row. | `O-INFO` |
+
+### A cells worksheet
+
+This excerpt shows the layout of `META` and one of its fields.
+
+```yaml
+sheets:
+  META:
+    layout: {kind: cells}
+    fields:
+      form_identifier: {mandatory: true, location: D4, type: string, enum: [ROS-LL]}
+```
+
+`location: D4` gives the Excel address of `form_identifier`. For a fixed-cell worksheet, the model derives the extent from all declared cell addresses. A declared cell outside the worksheet data returned by the reader is treated as empty.
+
+### A table worksheet
+
+This excerpt shows the layout of `O-INFO` and one of its fields.
+
+```yaml
+sheets:
+  O-INFO:
+    layout: {kind: table, start_row: 5}
+    fields:
+      observer_trip_details_embarkation_date_time: {type: datetime}
+```
+
+`start_row: 5` applies to the whole worksheet. The order of `fields` in the complete model determines their columns.
+
+| Layout property | Applies to       | What it expresses                                                                     |
+| --------------- | ---------------- | ------------------------------------------------------------------------------------- |
+| `kind`          | `cells`, `table` | Required. Selects the worksheet type.                                                 |
+| `column_count`  | `table`          | Optional. The model derives the count from the fields. Any explicit count must match. |
+| `start_row`     | `table`          | Required. Gives the first data row. Earlier rows form the preamble.                   |
+| `row_count`     | `table`          | Optional. Declares the exact number of rows in the worksheet.                         |
+
+A sheet can declare `fields: {}` when it has no fields.
+
+## Keys and relationships
+
+The keys and row constraints in this section apply only to worksheets with `kind: table`. They can link rows across worksheets or enforce rules within a worksheet.
+
+| Key           | Purpose                                                                             | Example                                                                                |
+| ------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `primary_key` | Lists the fields that together identify a record in the worksheet.                  | In `O-INFO`, `observed_trip_id` identifies a trip.                                     |
+| `parent_key`  | Links each child row to the primary key of the parent worksheet.                    | `E-SET` links each fishing set to its trip in `O-INFO` through `observed_trip_id`.     |
+| `unique_key`  | Lists a combination of values that must be unique when all its fields are supplied. | In `G-CONFIG-BRANCHLINES`, a supplied configuration ID must be unique within its trip. |
+
+### Keys in YAML
+
+```yaml
+sheets:
+  O-INFO:
+    primary_key: [observed_trip_id]
+  E-SET:
+    parent_key: {sheet: O-INFO}
+  G-CONFIG-BRANCHLINES:
+    unique_key: [observed_trip_id, branchline_configurations_configuration_id]
+```
+
+### Parent fields
+
+When `fields` is omitted from `parent_key`, the model uses the names and order of the parent worksheet’s `primary_key`. In the example above, both `O-INFO` and `E-SET` have an `observed_trip_id` field. The model checks that the inferred field exists in `E-SET` and has the same type as in `O-INFO`.
+
+Use `fields` when the child worksheet uses different names. If a custom `E-SET` worksheet called the same field `trip_id`, the declaration would be as follows.
+
+```yaml
+parent_key: {sheet: O-INFO, fields: [trip_id]}
+```
+
+The `fields` list gives the names in the child worksheet. For a composite key, the order matches the parent’s primary key.
+
+### Row completeness
+
+A table can also declare `at_least_one` with a list of `fields`. This requires a value in at least one of those fields on each populated row. Its optional `severity` is `error`, `warning` or `info` and defaults to `error`.
+
+The reduced `G-CONFIG-BRANCHLINES` example checks whether a populated row supplies a configuration ID or a section ID.
+
+```yaml
+at_least_one:
+  fields: [branchline_configurations_configuration_id, branchline_configurations_section_id]
+  severity: warning
+```
+
+## Fields and constraints
+
+Each entry under `fields` has a name and a required `type`. A fixed-cell field declares its Excel address with `location`. A table field gets its column from its position in `fields`.
+
+| Field type              | Value                                                             |
+| ----------------------- | ----------------------------------------------------------------- |
+| `string`, `email`       | Text or an email address.                                         |
+| `integer`, `number`     | A whole number or a number that can have a fractional part.       |
+| `latitude`, `longitude` | Decimal degrees from −90 to 90 or from −180 to 180, respectively. |
+| `boolean`               | `true` or `false`.                                                |
+| `date`, `datetime`      | A calendar date or a UTC timestamp.                               |
+
+A field’s type defines the values it accepts. The table below lists the optional constraints and catalogue bindings you can add, and the field types they apply to.
+
+| Field property                     | Applies to                                   | What it expresses                                                                                                                  |
+| ---------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `mandatory`                        | All field types                              | Requires a value when set to `true`. Defaults to `false` when omitted.                                                             |
+| `required_field`                   | All field types                              | Requires a value when the named field on the same worksheet is filled.                                                             |
+| `enum`                             | All field types                              | Lists the allowed values. Each value must match the field type.                                                                    |
+| `minimum`, `maximum`               | `integer`, `number`, `latitude`, `longitude` | Set inclusive numeric bounds.                                                                                                      |
+| `maximum_field`                    | `integer`, `number`, `latitude`, `longitude` | Limits the value to that of a named numeric field on the same worksheet.                                                           |
+| `pattern`                          | `string`, `email`, `date`, `datetime`        | Sets a regular expression the value must match.                                                                                    |
+| `sequence`                         | `integer` or `string` in `table` worksheets  | Requires consecutive numbering in worksheet order from `start` within each `group_by` combination.                                 |
+| `unique`                           | All field types in `table` worksheets        | Requires distinct values across table rows when set to `true`. Field-level uniqueness is unchecked when omitted or set to `false`. |
+| [`reference`](#catalogue-bindings) | All field types                              | Binds the field to a catalogue lookup.                                                                                             |
+
+The other properties in the table add a constraint or binding only when declared. Each field still follows the rules of its type, including the built-in bounds for coordinates.
+
+### Examples in YAML
+
+**Required value and bounds.** In `META`, `mandatory`, `minimum` and `maximum` require a reporting year from 1000 to 9999.
+
+```yaml
+reporting_year: {mandatory: true, location: D18, type: integer, minimum: 1000, maximum: 9999}
+```
+
+**Conditional value and allowed units.** In `E-SET`, `required_field` requires a unit when the mainline length is provided. `enum` allows `km` or `nm`.
+
+```yaml
+mainline_length_value: {type: number}
+mainline_length_unit: {type: string, required_field: mainline_length_value, enum: [km, nm]}
+```
+
+**Comparison with another field.** In `E-SET`, `maximum_field` keeps the minimum branchline length at or below the maximum.
+
+```yaml
+branchline_length_minimum_value:
+  mandatory: true
+  type: number
+  maximum_field: branchline_length_maximum_value
+```
+
+**Format and numbering.** In `E-SET-CATCH-SPECIMENS`, `pattern` checks the format of each specimen ID and `sequence` checks its position within the trip, set and catch group.
+
+```yaml
+specimen_id:
+  mandatory: true
+  type: string
+  pattern: '^[0-9]{4}$'
+  sequence: {start: 1, group_by: [observed_trip_id, set_id, catch_id]}
+```
+
+For the first two rows of the same catch, `0001` and `0003` both pass `pattern` because each ID has four digits. The IDs are text, so they preserve their leading zeros. For the `sequence` check, the validator reads them as the numbers 1 and 3. With `start: 1`, the first two rows should have the numbers 1 and 2, so the validator reports `0003` as out of sequence. With both rules, the expected IDs are `0001` and `0002`.
+
+**Unique value.** In this illustrative table field, `unique` prevents the same sample label from appearing on two rows.
+
+```yaml
+sample_label: {type: string, unique: true}
+```
+
+## Catalogue bindings
+
+Each field declares the lookup it needs through its `reference` entry. ROS models use `code_lists` for IOTC code lists and `registries` for ROS registry tables. The set of tables used by the model is derived from these field bindings. In this example, the model looks up the liaison officer’s email address from cell `D10` in `META`.
+
+```yaml
+liaison_officer_email:
+  mandatory: true
+  location: D10
+  type: email
+  reference:
+    catalogue: registries
+    table: ros_meta.focal_point
+    lookup: email
+    severity: error
+```
+
+| Binding property | What it controls                                                                                  | Example                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `catalogue`      | Selects the catalogue.                                                                            | `registries`, the ROS registry catalogue.                    |
+| `table`          | Selects a table in that catalogue.                                                                | `ros_meta.focal_point`, the table of ROS focal points.       |
+| `lookup`         | Selects the named search on that table.                                                           | `email` searches the table’s `email` column.                 |
+| `severity`       | Sets how validation reports a value with no match. Optional and defaults to `error` when omitted. | `error` reports an error. Use `warning` to report a warning. |
+
+Follow the same three names in [catalogues-configuration.yaml](../catalogues-configuration.yaml) to see how the lookup is configured.
+
+```yaml
+catalogues:
+  registries:
+    tables:
+      ros_meta.focal_point:
+        email: {}
+```
+
+`email: {}` uses the default settings. `matching: exact` compares the whole address, and `ignore_case: true` makes the comparison case-insensitive.
+
+## What’s next?
+
+In [Load a form model](form-02-load.html), you’ll choose a gear and version and load the corresponding YAML definition in R.

@@ -19,7 +19,7 @@ vignette: >
 ## Selecting a form model
 
 | Term         | Meaning                                                    |
-|--------------|------------------------------------------------------------|
+| ------------ | ---------------------------------------------------------- |
 | Gear         | Longline (LL) or purse seine (PS).                         |
 | Form version | The explicit version of a ROS form definition.             |
 | Sheet        | A named worksheet described by the form model.             |
@@ -29,23 +29,23 @@ vignette: >
 ### Constraints and keys
 
 | Term        | Meaning                                                            |
-|-------------|--------------------------------------------------------------------|
+| ----------- | ------------------------------------------------------------------ |
 | Constraint  | A requirement on a field or record.                                |
 | Primary key | Fields whose combined values identify a record within a sheet.     |
 | Parent key  | Fields linking a record to a record in another sheet.              |
 | Unique key  | Fields whose combined values must be unique when all are supplied. |
 
-### References
+### Catalogues
 
-| Term                | Meaning                                                               |
-|---------------------|-----------------------------------------------------------------------|
-| Catalogue           | An inventory of reference tables and their versions.                   |
-| Reference table     | Rows of values used by form model consumers.                           |
-| Reference binding   | The catalogue, table and lookup used by a field.                       |
-| Lookup              | A table column and its matching settings.                              |
-| Alias               | An alternate value mapped to a canonical value in a reference table.   |
-| Reference snapshot  | Saved reference tables and lookup settings for reuse by consumers.     |
-| Provenance          | The recorded source paths and checksums of reference data.             |
+| Term               | Meaning                                                              |
+| ------------------ | -------------------------------------------------------------------- |
+| Catalogue          | An inventory of catalogue tables and their versions.                 |
+| Catalogue table    | Rows of values used by form model consumers.                         |
+| Catalogue binding  | The catalogue, table and lookup used by a field.                     |
+| Lookup             | A table column and its matching settings.                            |
+| Alias              | An alternate value mapped to a canonical value in a catalogue table. |
+| Catalogue snapshot | Saved catalogue tables and lookup settings for reuse by consumers.   |
+| Provenance         | The recorded source paths and checksums of catalogue data.           |
 
 ROS code lists and registries are catalogues. The form model declares the
-bindings, and the reference configuration supplies the lookup settings.
+bindings, and the catalogue configuration supplies the lookup settings.
