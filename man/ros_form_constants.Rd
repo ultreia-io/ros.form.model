@@ -2,24 +2,24 @@
 % Please edit documentation in R/constants.R
 \name{ros_form_constants}
 \alias{ros_form_constants}
-\alias{ROS_FORM_LL}
-\alias{ROS_FORM_PS}
-\alias{ROS_FORMS}
+\alias{ROS_GEAR_LL}
+\alias{ROS_GEAR_PS}
+\alias{ROS_AVAILABLE_GEARS}
 \alias{ROS_FORM_VERSION_3_3_0}
 \alias{ROS_FORM_VERSION_4_0_0}
 \alias{ROS_FORM_VERSION_4_1_0}
 \alias{ROS_FORM_VERSION_4_2_0}
-\alias{ROS_FORM_VERSIONS}
-\title{Supported ROS workbook forms}
+\alias{ROS_AVAILABLE_FORM_VERSIONS}
+\title{Supported ROS fishing gears and form versions}
 \format{
 Character constants.
 }
 \usage{
-ROS_FORM_LL
+ROS_GEAR_LL
 
-ROS_FORM_PS
+ROS_GEAR_PS
 
-ROS_FORMS
+ROS_AVAILABLE_GEARS
 
 ROS_FORM_VERSION_3_3_0
 
@@ -29,24 +29,25 @@ ROS_FORM_VERSION_4_1_0
 
 ROS_FORM_VERSION_4_2_0
 
-ROS_FORM_VERSIONS
+ROS_AVAILABLE_FORM_VERSIONS
 }
 \description{
-\code{ROS_FORM_LL} and \code{ROS_FORM_PS} are the form identifiers accepted by
-\code{\link[=ros_form]{ros_form()}}. \code{ROS_FORMS} lists both identifiers, and
-\code{ROS_FORM_VERSIONS} lists the explicitly selectable versions.
-\code{ROS_FORM_VERSION_3_3_0}, \code{ROS_FORM_VERSION_4_0_0},
-\code{ROS_FORM_VERSION_4_1_0}, and \code{ROS_FORM_VERSION_4_2_0} name each version; none is a default.
+Use these lists to see what \code{\link[=load_ros_form_model]{load_ros_form_model()}} accepts.
+}
+\details{
+\itemize{
+\item \code{ROS_AVAILABLE_GEARS} lists the supported fishing gears.
+\item \code{ROS_AVAILABLE_FORM_VERSIONS} lists the supported ROS form model versions.
+}
+
+To load a model, choose one value from each list. Use \code{ROS_GEAR_LL} for
+longline or \code{ROS_GEAR_PS} for purse seine, and a version constant such as
+\code{ROS_FORM_VERSION_4_2_0}. Supply both values explicitly.
 }
 \examples{
-# Inspect ROS_FORM_LL.
-ROS_FORM_LL
-# Inspect ROS_FORM_PS.
-ROS_FORM_PS
-# Inspect ROS_FORMS.
-ROS_FORMS
-# Inspect ROS_FORM_VERSIONS.
-ROS_FORM_VERSIONS
-# Load the selected form model.
-ros_form(name = ROS_FORM_LL, version = ROS_FORM_VERSION_4_0_0)
+# List the available fishing gears and form versions.
+ROS_AVAILABLE_GEARS
+ROS_AVAILABLE_FORM_VERSIONS
+# Load the longline 4.2.0 form model.
+load_ros_form_model(gear = ROS_GEAR_LL, form_version = ROS_FORM_VERSION_4_2_0)
 }
