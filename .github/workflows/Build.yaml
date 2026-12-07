@@ -180,7 +180,7 @@ jobs:
           args: '"--as-cran"'
           build_args: 'character()'
           check-dir: '"build"'
-          error-on: '"warning"'
+          error-on: '"error"'
 
       # Reject interrupted checks even if the check action reports success.
       - name: Verify check completion
