@@ -1,0 +1,78 @@
+---
+title: "Forms 3 — Split a workbook by trip"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Forms 3 — Split a workbook by trip}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+In this guide, we’ll split a ROS workbook containing several observed trips into one workbook per trip. Each output keeps the rows from the other worksheets that belong to its trip.
+
+## 0. Prerequisites
+
+Make sure `ros.form.model` is installed and loaded in your R session (see [Install and use](https://ultreia-io.github.io/ros.form.model/index.html#install-and-use)).
+
+Have a longline 4.1.0 workbook containing several trips for this example. Follow [Load a form model](https://ultreia-io.github.io/ros.form.model/articles/form-01-load.html) to identify its gear and version.
+
+Check the trip key for the version used below. This step uses the model bundled with the package.
+
+```{r inspect-trip-key}
+model <- ros.form.model::load_ros_form_model(
+  gear = ros.form.model::ROS_GEAR_LL,
+  form_version = ros.form.model::ROS_FORM_VERSION_4_1_0
+)
+form.model::get_form_sheets(model)[["O-INFO"]]$primary_key
+```
+
+## 1. Get the blank template
+
+> Choose an Excel template for the same gear and version as the source workbook.
+
+Use the [IOTC Data Reporting Forms site](https://data.iotc.org/reference/latest/forms/index.html) for the forms in official use. For a specific version, open the [IOTC Secretariat’s ROS forms repository](https://github.com/iotc-secretariat/iotc-data-forms/tree/main/form_reporting_templates/ros). Check the gear, version and release status before downloading the blank workbook.
+
+This example uses `submitted-trips.xlsx` and a blank `Form-ROS-LL-v4.1.0.xlsx`. Save them in your R working directory or use their full paths in the next step.
+
+## 2. Split the workbook
+
+> Create a separate Excel workbook for each observed trip.
+
+Supply the source workbook and blank template, then choose the gear, version and a new output directory.
+
+```{r, eval=FALSE}
+trip_files <- split_ros_workbook_by_trip(
+  source_path = "submitted-trips.xlsx",
+  gear = ROS_GEAR_LL,
+  form_version = ROS_FORM_VERSION_4_1_0,
+  template_path = "Form-ROS-LL-v4.1.0.xlsx",
+  output_directory = "split-trips"
+)
+```
+
+| Parameter          | What to supply                                                                               |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `source_path`      | The path to the populated ROS workbook containing the trips to split.                        |
+| `gear`             | The fishing gear. Use `ROS_GEAR_LL` for longline or `ROS_GEAR_PS` for purse seine.           |
+| `form_version`     | The version of the source workbook and template. This example uses `ROS_FORM_VERSION_4_1_0`. |
+| `template_path`    | The path to a blank Excel template for the same gear and form version.                       |
+| `output_directory` | A new directory for the output workbooks. Its parent directory must already exist.           |
+
+See the [function reference for `split_ros_workbook_by_trip()`](https://ultreia-io.github.io/ros.form.model/reference/split_ros_workbook_by_trip.html) for the workbook requirements and return value.
+
+The function checks the workbooks against the selected model. If it reports a mismatch, use the location in the error message to check the workbook or select the correct template.
+
+## 3. Find the outputs
+
+> See which workbook was written for each trip.
+
+Display the output paths and trip keys.
+
+```{r, eval=FALSE}
+trip_files
+```
+
+The result contains one row per trip, with the path in `file`, the original worksheet row in `source_row` and the trip identifier in `key.observed_trip_id` for LL 4.1.0. The output files are under `split-trips/`.
+
+## What’s next?
+
+In [Understand ROS catalogues](https://ultreia-io.github.io/ros.form.model/doc-02-catalogue-overview.html), you’ll see what the catalogues provide and how to choose a source.

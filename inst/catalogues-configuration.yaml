@@ -1,0 +1,78 @@
+schema_version: "1.0.0"
+catalogues:
+  code_lists:
+    label: Code lists
+    tables:
+      refs_admin.countries: code
+      refs_admin.ports: code
+      refs_fishery.reasons_days_lost: code
+      refs_biology.species: code
+      refs_fishery_config.gears: code
+      refs_fishery.hull_material_types: code
+      refs_fishery.fish_preservation_methods: code
+      refs_fishery.fish_storage_types: code
+      refs_fishery.waste_categories: code
+      refs_fishery.waste_disposal_methods: code
+      refs_fishery.branchline_storages: code
+      refs_fishery.mitigation_devices: code
+      refs_fishery.streamer_types: code
+      refs_fishery.line_material_types: code
+      refs_fishery.light_types: code
+      refs_fishery.light_colours: code
+      refs_fishery.hook_and_terminal_devices: code
+      refs_biology.bait_conditions: code
+      refs_biology.sampling_protocols: code
+      refs_biology.fate_types: code
+      refs_biology.fates: code
+      refs_biology.sampling_methods_for_catch_estimation: code
+      refs_fishery.fish_processing_types: code
+      refs_biology.sampling_periods: code
+      refs_biology.individual_conditions: code
+      refs_biology.scars: code
+      refs_biology.predator_species: code
+      refs_biology.sampling_methods_for_sampling_collections: code
+      refs_biology.measurements: code
+      refs_biology.measurement_tools: code
+      refs_biology.sex: code
+      refs_biology.biological_materials: code
+      refs_biology.sample_preservation_methods: code
+      refs_biology.tag_types: code
+      refs_biology.gear_interactions: code
+      refs_biology.bait_types: code
+      refs_fishery.dehooker_types: code
+      refs_biology.handling_methods: code
+      refs_fishery.school_sighting_cues: code
+      refs_fishery.school_detection_methods: code
+      refs_fishery.fad_raft_designs: code
+      refs_fishery.fad_tail_designs: code
+      refs_fishery.surface_fishery_activities: code
+      refs_admin.entities: code
+      refs_data.data_sources_ro: code
+      refs_fishery_config.target_species: code
+      refs_data.logical_responses: code
+      refs_biology.bait_species: code
+      refs_fishery.offal_management_types: code
+      refs_fishery.vessel_sections: code
+      refs_biology.weight_measurements: code
+      refs_biology.weight_measurement_tools: code
+      refs_biology.maturity_stages: code
+      refs_biology.depredation_sources: code
+      refs_fishery.school_type_categories: code
+      refs_biology.cetacean_species: code
+  registries:
+    label: Registries
+    tables:
+      ros_meta.focal_point:
+        full_name: {matching: name}
+        email: {}
+      ros_meta.observer:
+        iotc_observer_identifier: {}
+        full_name: {matching: name}
+      ros_meta.vessel:
+        vessel_name: {matching: name}
+        iotc_vessel_identifier: {}
+        imo_identifier: {}
+        ircs_identifier: {}
+        registration_identifier: {}
+      ros_meta.contact:
+        full_name: {matching: name}

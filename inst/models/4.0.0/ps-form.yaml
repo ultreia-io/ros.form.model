@@ -1,52 +1,8 @@
 schema_version: 1.0.0
-form: {id: ps, version: 4.0.0}
-references:
-  code_lists:
-    - refs_admin.countries
-    - refs_admin.entities
-    - refs_admin.ports
-    - refs_biology.biological_materials
-    - refs_biology.fates
-    - refs_biology.gear_interactions
-    - refs_biology.handling_methods
-    - refs_biology.individual_conditions
-    - refs_biology.maturity_stages
-    - refs_biology.measurement_tools
-    - refs_biology.measurements
-    - refs_biology.sample_preservation_methods
-    - refs_biology.sampling_methods_for_catch_estimation
-    - refs_biology.sampling_methods_for_sampling_collections
-    - refs_biology.sex
-    - refs_biology.species
-    - refs_biology.cetacean_species
-    - refs_biology.tag_types
-    - refs_biology.fate_types
-    - refs_biology.weight_measurement_tools
-    - refs_data.data_sources_ro
-    - refs_data.logical_responses
-    - refs_fishery.fad_raft_designs
-    - refs_fishery.fad_tail_designs
-    - refs_fishery.fish_preservation_methods
-    - refs_fishery.fish_processing_types
-    - refs_fishery.fish_storage_types
-    - refs_fishery.hull_material_types
-    - refs_fishery.reasons_days_lost
-    - refs_fishery.school_detection_methods
-    - refs_fishery.school_sighting_cues
-    - refs_fishery.school_type_categories
-    - refs_fishery.surface_fishery_activities
-    - refs_fishery.waste_categories
-    - refs_fishery.waste_disposal_methods
-    - refs_fishery_config.gears
-    - refs_fishery_config.target_species
-  registries:
-    - ros_meta.contact
-    - ros_meta.focal_point
-    - ros_meta.observer
-    - ros_meta.vessel
+form: {id: ps, version: 4.0.0, kind: workbook}
 sheets:
   META:
-    layout: {kind: cells, column_count: 7}
+    layout: {kind: cells}
     fields:
       form_identifier: {mandatory: true, location: D4, type: string, enum: [ROS-PS]}
       form_revision: {mandatory: true, location: G4, type: string, enum: [2.0.0]}
@@ -65,7 +21,7 @@ sheets:
     layout: {kind: table, start_row: 5}
     primary_key: [observed_trip_id]
     fields:
-      observed_trip_id: {mandatory: true, type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])/[^/[:space:]]+/[^/[:space:]]+/PS$'}
+      observed_trip_id: {type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])/[^/[:space:]]+/[^/[:space:]]+/PS$'}
       observer_identification_iotc_id: {mandatory: true, type: string, reference: {catalogue: registries, table: ros_meta.observer, lookup: iotc_observer_identifier}}
       observer_identification_full_name: {type: string, reference: {catalogue: registries, table: ros_meta.observer, lookup: full_name, severity: warning}}
       observer_trip_details_embarkation_in_port_country: {type: string, reference: {catalogue: code_lists, table: refs_admin.countries, lookup: code}}
@@ -92,9 +48,9 @@ sheets:
   V-INFO:
     layout: {kind: table, start_row: 4}
     primary_key: [observed_trip_id]
-    parent_key: {sheet: O-INFO, fields: [observed_trip_id]}
+    parent_key: {sheet: O-INFO}
     fields:
-      observed_trip_id: {mandatory: true, type: string}
+      observed_trip_id: {type: string}
       identification_name: {mandatory: true, type: string, reference: {catalogue: registries, table: ros_meta.vessel, lookup: vessel_name, severity: warning}}
       identification_flag_or_chartering_state: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_admin.countries, lookup: code}}
       identification_iotc_number: {mandatory: true, type: string, reference: {catalogue: registries, table: ros_meta.vessel, lookup: iotc_vessel_identifier}}
@@ -113,9 +69,9 @@ sheets:
   V-TRIP:
     layout: {kind: table, start_row: 4}
     primary_key: [observed_trip_id]
-    parent_key: {sheet: O-INFO, fields: [observed_trip_id]}
+    parent_key: {sheet: O-INFO}
     fields:
-      observed_trip_id: {mandatory: true, type: string}
+      observed_trip_id: {type: string}
       vessel_departure_in_port_country: {type: string, reference: {catalogue: code_lists, table: refs_admin.countries, lookup: code}}
       vessel_departure_in_port_port: {type: string, reference: {catalogue: code_lists, table: refs_admin.ports, lookup: code}}
       vessel_departure_in_port_latitude: {mandatory: true, type: latitude}
@@ -129,9 +85,9 @@ sheets:
   V-ATTRIBUTES:
     layout: {kind: table, start_row: 4}
     primary_key: [observed_trip_id]
-    parent_key: {sheet: O-INFO, fields: [observed_trip_id]}
+    parent_key: {sheet: O-INFO}
     fields:
-      observed_trip_id: {mandatory: true, type: string}
+      observed_trip_id: {type: string}
       vessel_atributes_gross_tonnage: {type: integer}
       vessel_atributes_loa_m: {type: number}
       vessel_atributes_hull_material: {type: string, reference: {catalogue: code_lists, table: refs_fishery.hull_material_types, lookup: code}}
@@ -175,9 +131,9 @@ sheets:
   G-GENERAL:
     layout: {kind: table, start_row: 5}
     primary_key: [observed_trip_id]
-    parent_key: {sheet: O-INFO, fields: [observed_trip_id]}
+    parent_key: {sheet: O-INFO}
     fields:
-      observed_trip_id: {mandatory: true, type: string}
+      observed_trip_id: {type: string}
       special_equipment_or_machinery_power_block: {type: string, reference: {catalogue: code_lists, table: refs_data.logical_responses, lookup: code}}
       special_equipment_or_machinery_purse_winch: {type: string, reference: {catalogue: code_lists, table: refs_data.logical_responses, lookup: code}}
       general_gear_attributes_net_maximum_length_value: {type: number}
@@ -192,10 +148,10 @@ sheets:
   E-SET:
     layout: {kind: table, start_row: 4}
     primary_key: [observed_trip_id, set_id]
-    parent_key: {sheet: O-INFO, fields: [observed_trip_id]}
+    parent_key: {sheet: O-INFO}
     fields:
-      observed_trip_id: {mandatory: true, type: string}
-      set_id: {mandatory: true, type: string}
+      observed_trip_id: {type: string}
+      set_id: {type: string}
       start_setting_date_time: {mandatory: true, type: datetime}
       start_setting_position_latitude: {mandatory: true, type: latitude}
       start_setting_position_longitude: {mandatory: true, type: longitude}
@@ -219,10 +175,10 @@ sheets:
   E-SET-CETACEANS:
     layout: {kind: table, start_row: 2}
     primary_key: [observed_trip_id, set_id]
-    parent_key: {sheet: E-SET, fields: [observed_trip_id, set_id]}
+    parent_key: {sheet: E-SET}
     fields:
-      observed_trip_id: {mandatory: true, type: string}
-      set_id: {mandatory: true, type: string}
+      observed_trip_id: {type: string}
+      set_id: {type: string}
       sighting_before_setting: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_data.logical_responses, lookup: code}}
       species: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.cetacean_species, lookup: code}}
       number_sighted: {mandatory: true, type: integer}
@@ -230,11 +186,11 @@ sheets:
   E-SET-CATCHES:
     layout: {kind: table, start_row: 3}
     primary_key: [observed_trip_id, set_id, catch_id]
-    parent_key: {sheet: E-SET, fields: [observed_trip_id, set_id]}
+    parent_key: {sheet: E-SET}
     fields:
-      observed_trip_id: {mandatory: true, type: string}
-      set_id: {mandatory: true, type: string}
-      catch_id: {mandatory: true, type: string}
+      observed_trip_id: {type: string}
+      set_id: {type: string}
+      catch_id: {type: string}
       species: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.species, lookup: code}}
       fate_type: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.fate_types, lookup: code}}
       fate_code: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.fates, lookup: code}}
@@ -247,12 +203,12 @@ sheets:
   E-SET-CATCH-SPECIMENS:
     layout: {kind: table, start_row: 3}
     primary_key: [observed_trip_id, set_id, catch_id, specimen_id]
-    parent_key: {sheet: E-SET-CATCHES, fields: [observed_trip_id, set_id, catch_id]}
+    parent_key: {sheet: E-SET-CATCHES}
     fields:
-      observed_trip_id: {mandatory: true, type: string}
-      set_id: {mandatory: true, type: string}
-      catch_id: {mandatory: true, type: string}
-      specimen_id: {mandatory: true, type: string, pattern: '^[0-9]{4}$', sequence: {start: 1, group_by: [observed_trip_id, set_id, catch_id]}}
+      observed_trip_id: {type: string}
+      set_id: {type: string}
+      catch_id: {type: string}
+      specimen_id: {type: string, pattern: '^[0-9]{4}$', sequence: {start: 1, group_by: [observed_trip_id, set_id, catch_id]}}
       sampling_method: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.sampling_methods_for_sampling_collections, lookup: code}}
       length_1_type: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.measurements, lookup: code}}
       length_1_value_cm: {mandatory: true, type: number}
@@ -274,12 +230,12 @@ sheets:
   E-SET-CATCH-SPECIMENS-SSI:
     layout: {kind: table, start_row: 2}
     primary_key: [observed_trip_id, set_id, catch_id, specimen_id]
-    parent_key: {sheet: E-SET-CATCH-SPECIMENS, fields: [observed_trip_id, set_id, catch_id, specimen_id]}
+    parent_key: {sheet: E-SET-CATCH-SPECIMENS}
     fields:
-      observed_trip_id: {mandatory: true, type: string}
-      set_id: {mandatory: true, type: string}
-      catch_id: {mandatory: true, type: string}
-      specimen_id: {mandatory: true, type: string}
+      observed_trip_id: {type: string}
+      set_id: {type: string}
+      catch_id: {type: string}
+      specimen_id: {type: string}
       condition_at_capture: {type: string, reference: {catalogue: code_lists, table: refs_biology.individual_conditions, lookup: code}}
       condition_at_release: {type: string, reference: {catalogue: code_lists, table: refs_biology.individual_conditions, lookup: code}}
       gear_interaction: {type: string, reference: {catalogue: code_lists, table: refs_biology.gear_interactions, lookup: code}}
@@ -290,12 +246,12 @@ sheets:
   E-SET-TAG-DETAILS:
     layout: {kind: table, start_row: 2}
     primary_key: [observed_trip_id, set_id, catch_id, specimen_id]
-    parent_key: {sheet: E-SET-CATCH-SPECIMENS, fields: [observed_trip_id, set_id, catch_id, specimen_id]}
+    parent_key: {sheet: E-SET-CATCH-SPECIMENS}
     fields:
-      observed_trip_id: {mandatory: true, type: string}
-      set_id: {mandatory: true, type: string}
-      catch_id: {mandatory: true, type: string}
-      specimen_id: {mandatory: true, type: string}
+      observed_trip_id: {type: string}
+      set_id: {type: string}
+      catch_id: {type: string}
+      specimen_id: {type: string}
       release: {type: string, reference: {catalogue: code_lists, table: refs_data.logical_responses, lookup: code}}
       recovery: {type: string, reference: {catalogue: code_lists, table: refs_data.logical_responses, lookup: code}}
       type: {type: string, reference: {catalogue: code_lists, table: refs_biology.tag_types, lookup: code}}
@@ -307,9 +263,9 @@ sheets:
   D-ACTIVITIES:
     layout: {kind: table, start_row: 2}
     primary_key: [observed_trip_id, date_time]
-    parent_key: {sheet: O-INFO, fields: [observed_trip_id]}
+    parent_key: {sheet: O-INFO}
     fields:
-      observed_trip_id: {mandatory: true, type: string}
+      observed_trip_id: {type: string}
       date_time: {type: datetime}
       latitude: {type: latitude}
       longitude: {type: longitude}

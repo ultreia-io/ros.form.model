@@ -1,3 +1,13 @@
+# ros.form.model 0.5.0
+
+* [dependencies] Require form.model 0.10.0 and form.tools 0.5.0.
+* [feature] Replace `ros_form()` with `load_ros_form_model(gear, form_version)`.
+* [feature] Use `ROS_GEAR_LL` and `ROS_GEAR_PS` to select the gear.
+* [feature] Configure catalogue sources separately from table and lookup definitions.
+* [feature] Use `form.model::write_form_catalogue_snapshot()` to save a snapshot for one or more ROS forms.
+* [feature] Split a multi-trip workbook into one workbook per fishing trip.
+* [docs] Add practical guides for ROS forms and catalogues.
+
 # ros.form.model 0.4.0
 
 * [feature] Integrate the catalogue lookups and reference snapshots from `ros.form.references` into `ros.form.model`.

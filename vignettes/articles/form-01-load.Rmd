@@ -1,0 +1,79 @@
+---
+title: "Forms 1 — Load a form model"
+output: html_document
+---
+
+In this guide, we’ll choose the ROS model for a longline 4.1.0 workbook, load it in R and confirm its version. A model describes the sheets and fields expected in a workbook.
+
+## 0. Prerequisites
+
+Make sure `ros.form.model` is installed and loaded in your R session (see [Install and use](../index.html#install-and-use)).
+
+For the YAML format, see the [Form model reference in form.model](https://ultreia-io.github.io/form.model/model-specification.html).
+
+```{r setup, include=FALSE}
+library(ros.form.model)
+```
+
+## 1. Choose the gear and version
+
+> Match the model to the workbook you’re working with.
+
+Read the gear and version from the workbook or its accompanying documentation. Ask the workbook provider to confirm the version if it is unclear.
+
+Check which values the installed package supports.
+
+```{r list-model-options}
+ROS_AVAILABLE_GEARS
+ROS_AVAILABLE_FORM_VERSIONS
+```
+
+`ll` stands for longline and `ps` for purse seine.
+
+## 2. Load the model
+
+> Read the definition for the chosen gear and version.
+
+For this example, select longline and version 4.1.0.
+
+```{r load-form-model}
+model <- load_ros_form_model(
+  gear = ROS_GEAR_LL,
+  form_version = ROS_FORM_VERSION_4_1_0
+)
+```
+
+When called, `load_ros_form_model()` checks both arguments before loading the model. `gear` must be one of [`ROS_AVAILABLE_GEARS`](../reference/ros_form_constants.html#details) and `form_version` one of [`ROS_AVAILABLE_FORM_VERSIONS`](../reference/ros_form_constants.html#details).
+
+Check the model’s identity.
+
+```{r inspect-model-identity}
+identity <- form.model::get_form_metadata(model)$form
+c(gear = identity$id, form_version = identity$version)
+```
+
+The result identifies the gear as `ll` and the model version as `4.1.0`.
+
+## Get the YAML definition
+
+```{r model-downloads, echo=FALSE, results='asis'}
+if (identical(Sys.getenv("IN_PKGDOWN"), "true")) {
+  cat(
+    "- [Download the longline 4.1.0 model](../models/4.1.0/ll-form.yaml)\n",
+    "- [Download the purse-seine 4.1.0 model](../models/4.1.0/ps-form.yaml)\n",
+    sep = ""
+  )
+} else {
+  cat('Find the installed definitions with `system.file("models", package = "ros.form.model")`.\n')
+}
+```
+
+## Get a blank Excel workbook
+
+The [IOTC Data Reporting Forms site](https://data.iotc.org/reference/latest/forms/index.html) lists the forms in official use and explains how to complete them.
+
+The [IOTC Secretariat’s forms repository](https://github.com/iotc-secretariat/iotc-data-forms/tree/main/form_reporting_templates/ros) stores workbooks by version. Choose the [longline (LL)](https://github.com/iotc-secretariat/iotc-data-forms/tree/main/form_reporting_templates/ros/ROS-LL) or [purse-seine (PS)](https://github.com/iotc-secretariat/iotc-data-forms/tree/main/form_reporting_templates/ros/ROS-PS) workbook for the exact version you selected. Check the release status in the repository.
+
+## What’s next?
+
+In [Inspect a form model](form-02-inspect.html), you’ll find a worksheet or field and see how keys link records across sheets.
