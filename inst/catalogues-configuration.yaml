@@ -2,9 +2,6 @@ schema_version: "1.0.0"
 catalogues:
   code_lists:
     label: Code lists
-    source:
-      url: https://ros.ultreia.io/references/code_lists/
-      cache: ~/.cache/ros.form.references/code_lists
     tables:
       refs_admin.countries:
         code: {matching: exact, ignore_case: true}
@@ -120,11 +117,6 @@ catalogues:
         code: {matching: exact, ignore_case: true}
   registries:
     label: Registries
-    source:
-      url: https://ros.ultreia.io/references/registries/
-      user: ros-registries
-      password: !env ROS_REGISTRY_PASSWORD
-      cache: ~/.cache/ros.form.references/registries
     tables:
       ros_meta.focal_point:
         full_name: {matching: name, ignore_case: true}
