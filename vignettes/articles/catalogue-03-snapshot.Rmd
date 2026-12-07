@@ -1,0 +1,129 @@
+---
+title: "Catalogues 3 — Save and reuse a snapshot"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Catalogues 3 — Save and reuse a snapshot}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+In this guide, we’ll save the catalogues used by the longline 4.1.0 form and search the saved data in a later R session.
+
+## 0. Prerequisites
+
+Make sure `ros.form.model` is installed and loaded in your R session (see [Install and use](https://ultreia-io.github.io/ros.form.model/index.html#install-and-use)).
+
+Have access to the catalogue sources you want to save. For the hosted ROS catalogues, have your registry credentials ready. See [Use ROS catalogues](https://ultreia-io.github.io/ros.form.model/articles/catalogue-01-use.html) for the default sources.
+
+## Cache or snapshot
+
+| Use      | When to use it                                                                                       |
+| -------- | ---------------------------------------------------------------------------------------------------- |
+| Cache    | Keep verified downloads between runs. R checks the sources for updates and retrieves changed tables. |
+| Snapshot | Reuse the same catalogue tables, aliases and lookup settings across runs, including offline.         |
+
+## Try a snapshot with the bundled survey data
+
+This example prepares and reopens a snapshot using the local catalogues in `form.model`.
+The example directory and its cache are removed when the code finishes.
+
+```{r local-survey-snapshot}
+local({
+  survey <- system.file("examples", "survey", "catalogues", "target",
+    package = "form.model", mustWork = TRUE)
+  configuration <- form.model::read_catalogues_configuration(
+    file.path(survey, "catalogues-configuration.yaml"),
+    sources_path = file.path(survey, "catalogues-sources.yaml")
+  )
+  model <- form.model::read_form_model("examples/survey/form-model.yaml", "form.model")
+  workspace <- tempfile("catalogue-snapshot-", tmpdir = tempdir())
+  dir.create(workspace)
+  on.exit(unlink(workspace, recursive = TRUE))
+  for (catalogue in names(configuration$catalogues)) {
+    configuration$catalogues[[catalogue]]$source$cache <- file.path(workspace, "cache")
+  }
+  snapshot <- ros.form.model::prepare_ros_catalogue_snapshot(
+    file.path(workspace, "snapshot"),
+    configuration$catalogues$code_lists$source,
+    configuration$catalogues$registries$source,
+    list(model), configuration
+  )
+  names(ros.form.model::read_ros_catalogue_snapshot(snapshot, list(model)))
+})
+```
+
+## 1. Prepare a snapshot {#prepare-snapshots}
+
+> Save the catalogue data and lookup settings for the forms you want to use.
+
+Choose the models that will use the snapshot. This example covers LL 4.1.0. To cover several models, pass them together in `models`.
+
+```{r, eval=FALSE}
+model <- load_ros_form_model(
+  gear = ROS_GEAR_LL,
+  form_version = ROS_FORM_VERSION_4_1_0
+)
+```
+
+Save the required tables, aliases and settings in a new directory. This example uses the packaged settings for the hosted ROS catalogues. To use your own sources, pass the path to the YAML from [Configure catalogue sources](https://ultreia-io.github.io/ros.form.model/articles/catalogue-02-sources.html).
+
+```{r, eval=FALSE}
+snapshot_directory <- prepare_ros_catalogue_snapshot(
+  "ros-catalogue-snapshot",
+  sources_path = system.file(
+    "catalogues-sources.yaml", package = "ros.form.model", mustWork = TRUE
+  ),
+  models = list(model)
+)
+```
+
+R returns the path to the snapshot directory.
+
+## 2. Reuse a snapshot
+
+> Open the saved directory and search its catalogues without contacting the source servers.
+
+Load the same ROS form model in your R session.
+
+```{r, eval=FALSE}
+model <- load_ros_form_model(
+  gear = ROS_GEAR_LL,
+  form_version = ROS_FORM_VERSION_4_1_0
+)
+```
+
+Read the saved directory. R verifies the local files and builds the lookups with the saved settings.
+
+```{r, eval=FALSE}
+catalogue_lookups <- read_ros_catalogue_snapshot(
+  "ros-catalogue-snapshot",
+  models = list(model)
+)
+```
+
+Search the saved species table using the same function as in the practical guide.
+
+```{r, eval=FALSE}
+find_catalogue_records(
+  catalogue_lookups,
+  lookup_key = "code_lists/refs_biology.species/code",
+  value = "YFT"
+)
+```
+
+The result includes the `YFT` record from the saved version of the species catalogue.
+
+## What the snapshot contains
+
+| File                                     | Purpose                                                      |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| `catalogues-configuration-snapshot.yaml` | Saved table and lookup settings.                             |
+| `catalogues-sources-snapshot.yaml`       | Relative paths to the saved catalogues.                      |
+| `catalogue.yaml` and `catalogue.csv`     | Metadata, file paths and checksums for each saved catalogue. |
+| Table and alias CSVs                     | The tables and aliases needed by the selected models.        |
+
+Keep the directory together when you move it. It contains no credentials, but can include private registry records.
+
+## What’s next?
+
+In [Explore catalogue records](https://ultreia-io.github.io/ros.form.model/articles/catalogue-04-search.html), you’ll see how to inspect aliases, narrow down several matches and filter catalogue records directly.

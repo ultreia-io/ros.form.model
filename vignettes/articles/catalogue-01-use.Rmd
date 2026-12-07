@@ -1,0 +1,142 @@
+---
+title: "Catalogues 1 — Use ROS catalogues"
+output: html_document
+---
+
+In this guide, we’ll learn how to use the ROS catalogues with a form model. We’ll load the catalogue data required by the longline 4.1.0 form and use it to look up a species code and an observer’s name.
+
+## 0. Prerequisites
+
+Make sure `ros.form.model` is installed and loaded in your R session (see [Install and use](../index.html#install-and-use)).
+
+Have your credentials for the private ROS registry catalogue ready.
+
+For help choosing a gear or version, see [Load a form model](form-01-load.html).
+
+## 1. Set up catalogues {#setup-catalogues}
+
+> Tell R where to find the code lists and registries.
+
+ROS forms use two catalogues.
+
+- The public **code-list catalogue** provides the IOTC standard codes that ROS forms use to record and exchange observations.
+  Browse the [IOTC Reference Data website](https://data.iotc.org/reference/latest/) for the published code lists and their definitions.
+- The private **registry catalogue** is used to maintain the ROS programme’s internal registers, including records for people and vessels.
+
+To use the ROS catalogues, we need to know what they provide and how to access them. The [`form.model`](https://ultreia-io.github.io/form.model/) package reads two YAML files that answer those questions.
+
+- **Which tables do the forms use, and how are values matched?** [catalogues-configuration.yaml](../catalogues-configuration.yaml) defines the tables and the lookup settings used by the forms.
+- **Where are the catalogues, and how do we access them?** [catalogues-sources.yaml](../catalogues-sources.yaml) gives the location and access settings for each catalogue.
+
+The sources file supplied with the package points to the catalogues hosted on `ros.ultreia.io`. Here’s what the file contains.
+
+```{r hosted-sources, echo=FALSE, results='asis'}
+sources_path <- system.file("catalogues-sources.yaml", package = "ros.form.model", mustWork = TRUE)
+writeLines(c("```yaml", readLines(sources_path), "```"))
+```
+
+To use a different registry username or other catalogue sources, see [Configure catalogue sources](catalogue-02-sources.html).
+
+## 2. Load catalogues and reuse the cache {#load-the-catalogue-tables}
+
+> Load the catalogue resources required by the selected ROS form model.
+
+Choose the gear and version of the ROS form, then load its catalogue tables.
+
+R may open a secure prompt for each password it needs to access the configured catalogue sources.
+With the sources file used in this guide, enter your registry password when you see `Password for ROS_REGISTRY_PASSWORD`.
+
+```{r prepare-lookups, eval=FALSE}
+form_catalogues <- prepare_ros_catalogue_lookups(
+  gear = ROS_GEAR_LL,
+  form_version = ROS_FORM_VERSION_4_1_0
+)
+names(form_catalogues)
+```
+
+```text
+[1] "model"      "references"
+```
+
+`model` is the loaded form model and `references` contains its catalogue lookups.
+
+The form model determines which tables R needs. R checks the configured sources and reuses cached files when their checksums match. It downloads missing or updated files.
+
+To keep the same catalogue data and lookup settings for a later run, save a snapshot.
+
+## 3. Save a catalogue snapshot (optional) {#save-a-catalogue-snapshot}
+
+> Save a fixed copy of the form’s verified catalogue tables and lookup settings.
+
+A snapshot lets you work without reconnecting to the catalogue servers. It also lets you rerun a process with the same tables, aliases and lookup settings even if the hosted catalogues have changed.
+
+Follow [Prepare a snapshot](catalogue-03-snapshot.html#prepare-snapshots) to save and reuse one.
+
+## 4. Find values in the catalogues {#look-up-a-species-code}
+
+> Find matching records using the form’s lookup settings.
+
+The `lookup_key` argument combines the catalogue, table and column.
+
+The `matching` setting offers two modes.
+
+- `matching: exact` compares the value directly.
+- `matching: name` can match names even when the words are entered in a different order.
+
+The defaults are `matching: exact` and `ignore_case: true`. `ignore_case` controls whether uppercase and lowercase letters are treated as equivalent in either mode.
+
+Here are the two lookups from [catalogues-configuration.yaml](../catalogues-configuration.yaml) used below.
+
+```yaml
+catalogues:
+  code_lists:
+    tables:
+      refs_biology.species: code
+  registries:
+    tables:
+      ros_meta.observer:
+        iotc_observer_identifier: {}
+        full_name: {matching: name}
+```
+
+`refs_biology.species: code` declares one lookup that uses both defaults. For `ros_meta.observer`, `{}` uses the defaults for the identifier, while `{matching: name}` changes the search mode for the full name.
+
+### Exact matching {#look-up-a-species-code-1}
+
+The species code lookup uses `matching: exact` with `ignore_case: true`. Searching for `yft` returns the record for `YFT` (yellowfin tuna).
+
+```{r look-up-species, eval=FALSE}
+find_catalogue_records(
+  form_catalogues,
+  lookup_key = "code_lists/refs_biology.species/code",
+  value = "yft"
+)
+```
+
+The returned row includes these fields.
+
+| `code` | `name_en`      | `name_scientific` |
+| ------ | -------------- | ----------------- |
+| YFT    | Yellowfin tuna | Thunnus albacares |
+
+### Name matching {#look-up-an-observer-by-name}
+
+The observer’s `full_name` lookup uses `matching: name` with `ignore_case: true`. Searching for `MARIN Alex` would match an entry named `Alex Marin`.
+
+```{r look-up-observer, eval=FALSE}
+find_catalogue_records(
+  form_catalogues,
+  lookup_key = "registries/ros_meta.observer/full_name",
+  value = "MARIN Alex"
+)
+```
+
+If the registry contains a matching name, the returned row includes the name as recorded in the registry. Here is a fictional example.
+
+| `full_name` |
+| ----------- |
+| Alex Marin  |
+
+## What’s next? {#prepare-snapshots}
+
+In [Configure catalogue sources](catalogue-02-sources.html), you’ll see how to use a different account, server or local directory.

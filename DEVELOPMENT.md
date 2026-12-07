@@ -6,14 +6,13 @@
 
 The files organize functions in one package namespace. You do not source each file separately.
 
-| File                       | Responsibility                                      |
-|----------------------------|-----------------------------------------------------|
-| `constants.R`              | Declare supported ROS forms and versions.           |
-| `form.R`                   | Load and check the selected form definition.        |
-| `lookup-configuration.R`   | Read and freeze ROS lookup settings.                |
-| `reference-inputs.R`        | Load verified snapshots and their provenance.       |
-| `reference-snapshots.R`     | Retrieve and save model-selected reference tables.  |
-| `ros.form.model-package.R`  | Provide package-level documentation.                |
+| File | Responsibility |
+| --- | --- |
+| `constants.R` | Declare supported ROS gears and model versions. |
+| `form.R` | Load and check the selected form definition. |
+| `catalogue.R` | Read catalogue configuration, resolve lookups and manage snapshots. |
+| `split.R` | Check ROS workbooks and split them by observed trip. |
+| `ros.form.model-package.R` | Provide package-level documentation. |
 
 ## Form definitions
 
@@ -21,15 +20,15 @@ Versioned definitions live in `inst/models/<version>/`. LL and PS each have thei
 
 Keep the form identifiers, version constants and packaged definitions consistent.
 
-## Reference configuration
+## Catalogue configuration
 
-`inst/references.yaml` declares the catalogue sources and lookup settings.
+`inst/catalogues-configuration.yaml` declares the catalogue tables and lookup settings.
 
-`inst/references.private.example.yaml` shows how to use an environment variable for catalogue credentials.
+`inst/catalogues-sources.yaml` contains the connection settings for the hosted ROS catalogues.
 
 Each source provides `catalogue.csv`, `catalogue.yaml` and the data and alias files it declares. Snapshots keep the tables and aliases used by the selected form models.
 
-Use `tools/prepare-reference-snapshots.R` to prepare a shared snapshot from the command line.
+See [Prepare a snapshot](https://ultreia-io.github.io/ros.form.model/articles/catalogue-03-snapshot.html#prepare-snapshots) for the R example.
 
 ## Local verification
 
@@ -117,7 +116,3 @@ devtools::submit_cran()
 This manual route rebuilds from the release tag. CI submits the existing GitHub archive unchanged.
 
 Confirm CRAN's email, then wait for its checks and response.
-
-## License
-
-GPL-3. See [LICENSE](LICENSE).

@@ -1,0 +1,161 @@
+---
+title: "Forms 2 — Inspect a form model"
+output: html_document
+---
+
+In this guide, we’ll inspect the longline 4.1.0 model in R. We’ll find a worksheet, locate a field in Excel and read the keys that identify and link records.
+
+## 0. Prerequisites
+
+Make sure `ros.form.model` is installed and loaded in your R session (see [Install and use](../index.html#install-and-use)).
+
+If you have not loaded a form model yet, start with [Load a form model](form-01-load.html).
+
+For details on the model’s YAML format, see the [Form model reference in form.model](https://ultreia-io.github.io/form.model/model-specification.html).
+
+## 1. Find a sheet
+
+> Identify the worksheet and see how the model reads it.
+
+Use the `model` from the previous guide, or load it again.
+
+```{r setup, include=FALSE}
+library(ros.form.model)
+```
+
+```{r field-example-model}
+model <- load_ros_form_model(
+  gear = ROS_GEAR_LL,
+  form_version = ROS_FORM_VERSION_4_1_0
+)
+```
+
+Get the worksheet definitions and list their names in model order.
+
+```{r list-sheets}
+sheets <- form.model::get_form_sheets(model)
+names(sheets)
+```
+
+### A cells worksheet
+
+Select the `META` worksheet by its name.
+
+```{r select-meta-sheet}
+meta_sheet <- sheets[["META"]]
+```
+
+Read its layout type.
+
+```{r inspect-layout}
+meta_sheet$layout$kind
+```
+
+The result shows that `META` is a `cells` worksheet.
+
+Find the extent of the declared cell addresses.
+
+```{r inspect-meta-dimensions}
+form.model::get_minimum_sheet_dimensions(model, id = "META")
+```
+
+The declared addresses extend to row 21 and column 7. A cell outside the data returned by the reader is treated as empty.
+
+### A table worksheet
+
+Select `O-INFO`, which stores observer and trip details in rows.
+
+```{r select-trip-sheet}
+trip_sheet <- sheets[["O-INFO"]]
+```
+
+Read its layout type and first data row.
+
+```{r inspect-table-layout}
+trip_sheet$layout[c("kind", "start_row")]
+```
+
+The result shows that `O-INFO` is a `table` worksheet and its records begin on row 5.
+
+Read the table’s dimensions.
+
+```{r inspect-table-dimensions}
+form.model::get_minimum_sheet_dimensions(model, id = "O-INFO")
+```
+
+The result gives the number of field columns. A `NULL` row count means the model leaves the table’s height open.
+
+## 2. Find a field
+
+> Turn a model field identifier into an Excel cell address.
+
+Load the `META` field definitions and select `META.liaison_officer_full_name`. A field identifier combines the sheet name and the field name.
+
+```{r select-field}
+meta_fields <- form.model::get_form_fields(model, sheet = "META")
+field <- meta_fields[["META.liaison_officer_full_name"]]
+field[c("row", "column", "mandatory")]
+```
+
+The field is in row 9, column 4, so its Excel address is **D9**. The `mandatory` setting is `TRUE`, so the model requires a value there.
+
+## 3. Inspect keys and row constraints
+
+> Read how the model identifies and links rows and what information it expects in them.
+
+See [Keys and relationships](https://ultreia-io.github.io/form.model/model-specification.html#keys-and-relationships) for the YAML definitions.
+
+### Identify a row
+
+Inspect the primary key of `E-SET-CATCHES`.
+
+```{r inspect-primary-key}
+unlist(sheets[["E-SET-CATCHES"]]$primary_key, use.names = FALSE)
+```
+
+The trip, set and catch IDs together identify each catch row. The key fields come from the selected version of the model.
+
+### Find the parent row
+
+Inspect the parent key for `E-SET-HAULING-BITEOFFS`.
+
+```{r inspect-parent-key}
+biteoffs <- sheets[["E-SET-HAULING-BITEOFFS"]]
+biteoffs$parent_key
+```
+
+The trip and set IDs link each record to its hauling row in `E-SET-HAULING`. The model derives these field names from the parent’s primary key, and `get_form_sheets()` includes them in the result.
+
+### Check optional keys and row completeness
+
+Inspect the biteoff sheet’s optional uniqueness rule.
+
+```{r inspect-unique-key}
+unlist(biteoffs$unique_key, use.names = FALSE)
+```
+
+When a row supplies trip, set and branchline configuration IDs, that combination must be unique. A row can leave the configuration ID blank.
+
+Inspect which fields can satisfy the row’s information requirement.
+
+```{r inspect-row-information}
+unlist(biteoffs$at_least_one$fields, use.names = FALSE)
+```
+
+For a populated biteoff row, the model asks for a branchline configuration or a biteoff count. A count of zero satisfies the requirement. An entirely empty row is skipped, and a populated row without either value gets a warning.
+
+## 4. Find the catalogue tables
+
+> Identify which catalogue tables the form uses.
+
+`form.model` derives the table IDs from the fields’ catalogue bindings. List the catalogues and show the first three code lists used by the model.
+
+```{r inspect-catalogue-tables}
+catalogue_tables <- form.model::get_form_catalogue_table_ids(model)
+names(catalogue_tables)
+head(unlist(catalogue_tables$code_lists, use.names = FALSE), 3L)
+```
+
+## What’s next?
+
+In [Split a workbook by trip](form-03-split.html), you’ll use these relationships to keep each trip and its related records in a separate workbook.

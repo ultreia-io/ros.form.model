@@ -12,59 +12,88 @@
 
 ## About this project
 
-> `ros.form.model` supplies versioned ROS form models and reference configuration for longline and purse-seine data.
+> `ros.form.model` supplies versioned ROS form models and catalogue configuration for longline and purse-seine data.
 
-Read the [Terminology](https://ultreia-io.github.io/ros.form.model/articles/terminology.html) for the concepts used here.
+Read the [Terminology](https://ultreia-io.github.io/ros.form.model/terminology.html) for the concepts used throughout this project.
 
 A ROS form is an Excel workbook used to report observations to the Indian Ocean Tuna Commission.
 
 Its form model describes the expected sheets, fields, cell locations, keys and constraints in YAML.
 
-This package provides LL and PS definitions for versions 3.3.0, 4.0.0, 4.1.0 and 4.2.0.
+The package provides form definitions for both LL and PS across all supported versions (3.3.0, 4.0.0, 4.1.0 and 4.2.0).
 
-Consumers select an explicit gear and version, then inspect the definition through `form.model`.
+## How ROS form models are used
 
-The package configures the IOTC code lists and ROS registries used by the form models.
+Choose a gear and form version to load the corresponding ROS form model. Use `form.model` to inspect its structure.
 
-Exporters, importers and validators can share the same form definitions and prepare reference snapshots that preserve the required tables, aliases and lookup settings.
+The same model can be shared across the tools below. `ros.form.model` also configures the IOTC code lists and ROS registries used by each model. Tools that use these catalogues can save a snapshot of the required tables, aliases and lookup settings for later runs.
 
-## Related packages
+| Name              | Purpose                                                                            | Sources                                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Validator         | Checks submitted ROS workbooks and produces reports.                               | [ros.form.validation project](https://ultreia-io.github.io/ros.form.validation/)                          |
+| Exporter          | Fills ROS workbooks with ObServe trip data.                                        | [ros.form.observe project](https://ultreia-io.github.io/ros.form.observe/)                                |
+| Workbook splitter | Splits a ROS workbook containing several fishing trips into one workbook per trip. | [Split a workbook by trip guide](https://ultreia-io.github.io/ros.form.model/articles/form-03-split.html) |
+| Importer          | Imports ROS forms into the ROS database.                                           | Planned                                                                                                   |
 
-* [form.model](https://github.com/ultreia-io/form.model) reads the form definitions, retrieves catalogue tables and matches reference values.
-* [ros.form.validation](https://github.com/ultreia-io/ros.form.validation) validates submitted forms and produces reports.
+## Install and use
 
-## Installation
-
-Install the latest version available on CRAN:
+Once `ros.form.model` is available on CRAN (publication pending), install it with R.
 
 ```r
-# Install ros.form.model from CRAN.
 install.packages("ros.form.model")
 ```
 
-Alternatively, install the latest GitHub release:
+To install from GitHub, use `pak`. Install it first if you don’t already have it.
 
 ```r
-# Install the package installer once.
 install.packages("pak")
-# Install the latest released ros.form.model package.
-pak::pak("ultreia-io/ros.form.model@*release")
 ```
 
-For the development version:
+To install the latest release from GitHub, use this command.
 
 ```r
-# Install ros.form.model from the development branch.
-pak::pak("ultreia-io/ros.form.model@develop")
+pak::pkg_install("ultreia-io/ros.form.model@*release")
 ```
 
-## Getting started
+To try the development version, use the `develop` branch.
 
-Follow the [Getting started guide](https://ultreia-io.github.io/ros.form.model/articles/ros.form.model.html) to inspect a form model.
+```r
+pak::pkg_install("ultreia-io/ros.form.model@develop")
+```
+
+Load `ros.form.model` at the start of each R session where you use it.
+
+```r
+library(ros.form.model)
+```
+
+## Docs
+
+1. [Understand ROS form models](https://ultreia-io.github.io/ros.form.model/doc-01-form-overview.html) — see how tools use ROS form models and where to find the reference.
+2. [Understand ROS catalogues](https://ultreia-io.github.io/ros.form.model/doc-02-catalogue-overview.html) — see what the ROS catalogues contain and which source to use.
 
 ## Guides
 
-* [ROS reference data](https://ultreia-io.github.io/ros.form.model/articles/reference-data.html) covers catalogue configuration and shared snapshots.
+### Forms
+
+1. [Load a form model](https://ultreia-io.github.io/ros.form.model/articles/form-01-load.html) — select the gear and version and load the model in R.
+2. [Inspect a form model](https://ultreia-io.github.io/ros.form.model/articles/form-02-inspect.html) — inspect worksheets, fields and keys.
+3. [Split a workbook by trip](https://ultreia-io.github.io/ros.form.model/articles/form-03-split.html) — write one workbook per observed trip.
+
+### Catalogues
+
+1. [Use ROS catalogues](https://ultreia-io.github.io/ros.form.model/articles/catalogue-01-use.html) — load the catalogues used by a form and look up a value.
+2. [Configure catalogue sources](https://ultreia-io.github.io/ros.form.model/articles/catalogue-02-sources.html) — use a different account, server or local directory.
+3. [Save and reuse a snapshot](https://ultreia-io.github.io/ros.form.model/articles/catalogue-03-snapshot.html) — save the catalogue data and lookup settings for a later run.
+4. [Explore catalogue records](https://ultreia-io.github.io/ros.form.model/articles/catalogue-04-search.html) — inspect aliases, narrow down several matches and filter a table.
+
+## Further information
+
 * [Function reference](https://ultreia-io.github.io/ros.form.model/reference/index.html).
 * [Contributing](https://ultreia-io.github.io/ros.form.model/CONTRIBUTING.html).
 * [Maintainer guide](https://ultreia-io.github.io/ros.form.model/DEVELOPMENT.html).
+
+## Related packages
+
+* [form.model](https://ultreia-io.github.io/form.model/) reads the form definitions, retrieves catalogue tables and matches catalogue values.
+* [form.tools](https://ultreia-io.github.io/form.tools/) provides the workbook splitter that writes one ROS workbook per trip.
