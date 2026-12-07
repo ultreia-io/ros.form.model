@@ -95,37 +95,7 @@ prepare_ros_catalogue_snapshot <- function(directory, code_lists = NULL, registr
     configuration$catalogues$code_lists$source <- code_lists
     configuration$catalogues$registries$source <- registries
   }
-  frozen <- lapply(models, function(model) {
-    resolved <- resolve_ros_lookups(model,
-      if (is.null(attr(model, "reference_lookups", exact = TRUE))) configuration else NULL)
-    attr(resolved, "reference_lookups", exact = TRUE)
-  })
-  frozen_configuration <- build_snapshot_catalogues_configuration(frozen)
-  groups <- frozen_configuration$catalogues
-  catalogues <- lapply(names(groups), function(group) {
-    form.model::load_catalogue_tables(names(groups[[group]]$tables),
-      configuration$catalogues[[group]]$source)
-  })
-  names(catalogues) <- names(groups)
-  for (i in seq_along(models)) {
-    definition <- form.model::as_form_model(form.model::form_definition(models[[i]]))
-    prepared <- form.model::prepare_form_catalogue_lookups(definition, configuration,
-      catalogues = catalogues)
-    if (!identical(attr(prepared$model, "reference_lookups", exact = TRUE), frozen[[i]]))
-      stop("Model lookup settings differ from the snapshot configuration.", call. = FALSE)
-  }
-  dir.create(dirname(directory), recursive = TRUE, showWarnings = FALSE)
-  if (!dir.create(directory, mode = "0700", showWarnings = FALSE))
-    stop("Cannot create snapshot directory: ", directory, call. = FALSE)
-  completed <- FALSE
-  on.exit(if (!completed) unlink(directory, recursive = TRUE), add = TRUE)
-  for (group in names(groups)) {
-    form.model::write_catalogue_snapshot(catalogues[[group]], file.path(directory, group),
-      alias_columns = lapply(groups[[group]]$tables, names))
-  }
-  form.model::write_catalogues_snapshot_configuration(frozen_configuration, directory)
-  completed <- TRUE
-  normalizePath(directory, mustWork = TRUE)
+  form.model::write_form_catalogue_snapshot(models, configuration, directory)
 }
 
 #' Load shared ROS catalogue snapshots
@@ -202,27 +172,4 @@ require_form_model_list <- function(models) {
       any(!vapply(models, inherits, logical(1), "form_model")))
     stop("models must be a nonempty list of form models", call. = FALSE)
   models
-}
-
-#' Reconstruct configuration from frozen snapshot definitions
-#' @param frozen List of resolved lookup mappings saved with the snapshots.
-#' @return A checked configuration independent of the installed defaults.
-#' @keywords internal
-build_snapshot_catalogues_configuration <- function(frozen) {
-  config <- list(schema_version = "1.0.0", catalogues = list())
-  for (model in frozen) for (spec in model) {
-    if (!identical(spec$name, spec$column))
-      stop("Frozen lookup name must equal its column: ", spec$table, "/", spec$name, call. = FALSE)
-    if (!is.null(spec$catalogue_label)) {
-      previous_label <- config$catalogues[[spec$catalogue]]$label
-      if (!is.null(previous_label) && !identical(previous_label, spec$catalogue_label)) stop("Conflicting catalogue label")
-      config$catalogues[[spec$catalogue]]$label <- spec$catalogue_label
-    }
-    settings <- spec[intersect(c("matching", "ignore_case"), names(spec))]
-    previous <- config$catalogues[[spec$catalogue]]$tables[[spec$table]][[spec$name]]
-    if (!is.null(previous) && !identical(previous, settings))
-      stop("Conflicting frozen lookup: ", spec$table, "/", spec$name, call. = FALSE)
-    config$catalogues[[spec$catalogue]]$tables[[spec$table]][[spec$name]] <- settings
-  }
-  config
 }
