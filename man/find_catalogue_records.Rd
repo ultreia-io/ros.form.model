@@ -9,7 +9,7 @@ find_catalogue_records(catalogues, lookup_key, value)
 \arguments{
 \item{catalogues}{Result of \code{\link[=prepare_ros_catalogue_lookups]{prepare_ros_catalogue_lookups()}} or
 \code{\link[form.model:prepare_form_catalogue_lookups]{form.model::prepare_form_catalogue_lookups()}}, or a named list of
-prepared lookups such as the result of \code{\link[=read_ros_catalogue_snapshot]{read_ros_catalogue_snapshot()}}.}
+prepared lookups from \code{\link[=load_ros_catalogues]{load_ros_catalogues()}} or \code{\link[=read_ros_catalogue_snapshot]{read_ros_catalogue_snapshot()}}.}
 
 \item{lookup_key}{Full lookup key in the form \code{catalogue/table/column}.}
 

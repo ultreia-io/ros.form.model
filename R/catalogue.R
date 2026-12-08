@@ -43,11 +43,39 @@ prepare_ros_catalogue_lookups <- function(gear, form_version,
   form.model::prepare_form_catalogue_lookups(model, configuration)
 }
 
+#' Load searchable records from the ROS catalogues
+#' @inheritParams prepare_ros_catalogue_lookups
+#' @param models Optional list of models from [load_ros_form_model()]. By default,
+#'   use every gear and version included in this package.
+#' @return A named list of lookup indexes for [find_catalogue_records()].
+#' @details Shared tables are retrieved once per call using the configured cache.
+#' @export
+load_ros_catalogues <- function(models = NULL,
+    sources_path = system.file("catalogues-sources.yaml", package = "ros.form.model", mustWork = TRUE)) {
+  models <- select_ros_catalogue_models(models)
+  configuration <- read_ros_catalogues_configuration(sources_path = sources_path, prompt = TRUE)
+  requirements <- lapply(models, form.model::get_form_catalogue_table_ids)
+  groups <- unique(unlist(lapply(requirements, names), use.names = FALSE))
+  tables <- list()
+  for (group in groups) {
+    ids <- unique(unlist(lapply(requirements, `[[`, group), use.names = FALSE))
+    source <- configuration$catalogues[[group]]$source
+    if (is.null(source)) stop("Missing catalogue source: ", group, call. = FALSE)
+    tables[[group]] <- form.model::load_catalogue_tables(ids, source)
+  }
+  lookups <- list()
+  for (model in models) {
+    prepared <- form.model::prepare_form_catalogue_lookups(model, configuration, catalogues = tables)
+    lookups[names(prepared$references)] <- prepared$references
+  }
+  lookups
+}
+
 # TODO: Move this function to form.model in a future release.
 #' Find records using a prepared catalogue lookup
 #' @param catalogues Result of [prepare_ros_catalogue_lookups()] or
 #'   [form.model::prepare_form_catalogue_lookups()], or a named list of
-#'   prepared lookups such as the result of [read_ros_catalogue_snapshot()].
+#'   prepared lookups from [load_ros_catalogues()] or [read_ros_catalogue_snapshot()].
 #' @param lookup_key Full lookup key in the form `catalogue/table/column`.
 #' @param value One nonempty text value to find.
 #' @return A data frame with all matching records. If no records match, the
@@ -70,23 +98,25 @@ find_catalogue_records <- function(catalogues, lookup_key, value) {
 #' @param directory New output directory for the catalogue snapshot.
 #' @param code_lists,registries Catalogue sources to use when `sources_path`
 #'   is omitted. See [form.model::create_catalogue_source()].
-#' @param models List of form models shared by exporters and validators.
+#' @param models Optional list of form models. Defaults to all gears and versions shipped with the package.
 #' @param configuration Lookup settings for explicit catalogue sources. Defaults
 #'   to the bundled settings.
 #' @param sources_path Path to `catalogues-sources.yaml` for both catalogues.
 #'   A missing registry password is requested through a secure prompt.
-#'   Supply this path or explicit catalogue sources and lookup settings.
+#'   Defaults to the packaged sources when no source or configuration is supplied.
 #' @return The normalized snapshot directory path.
 #' @details Required tables retain their original bytes and relative paths. Each local
 #'   catalogue includes its checksums and only the aliases used by the selected
 #'   lookups. Frozen configuration uses local sources and contains no credentials.
 #'   The output is created after preparation succeeds and removed on write failure.
 #' @export
-prepare_ros_catalogue_snapshot <- function(directory, code_lists = NULL, registries = NULL, models,
+prepare_ros_catalogue_snapshot <- function(directory, code_lists = NULL, registries = NULL, models = NULL,
     configuration = read_ros_catalogues_configuration(), sources_path = NULL) {
   form.model::require_nonempty_string(directory, "directory")
   if (file.exists(directory)) stop("Output already exists: ", directory, call. = FALSE)
-  models <- require_form_model_list(models)
+  models <- select_ros_catalogue_models(models)
+  if (is.null(sources_path) && is.null(code_lists) && is.null(registries) && missing(configuration))
+    sources_path <- system.file("catalogues-sources.yaml", package = "ros.form.model", mustWork = TRUE)
   if (!is.null(sources_path)) {
     if (!is.null(code_lists) || !is.null(registries) || !missing(configuration))
       stop("Use sources_path or supply catalogue sources and configuration explicitly.", call. = FALSE)
@@ -162,6 +192,15 @@ read_ros_catalogue_snapshot <- function(directory, models) {
 }
 
 # Internal helpers ----------------------------------------------------------
+
+select_ros_catalogue_models <- function(models) {
+  if (is.null(models)) {
+    selections <- expand.grid(gear = ROS_AVAILABLE_GEARS, form_version = ROS_AVAILABLE_FORM_VERSIONS,
+      stringsAsFactors = FALSE)
+    models <- Map(load_ros_form_model, selections$gear, selections$form_version)
+  }
+  require_form_model_list(models)
+}
 
 #' Check explicitly selected form models
 #' @param models Nonempty list of form models.
