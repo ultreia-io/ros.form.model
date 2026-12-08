@@ -1,3 +1,11 @@
+# ros.form.model 0.6.0
+
+* [dependencies] Require form.model 0.11.0.
+* [dependencies] Require form.tools 0.5.1.
+* [feature] Load searchable catalogues for all supported ROS forms with `load_ros_catalogues()`.
+* [feature] `prepare_ros_catalogue_snapshot()` now includes all supported forms by default.
+* [docs] Organize the guides into three form walkthroughs and two catalogue walkthroughs.
+
 # ros.form.model 0.5.0
 
 * [dependencies] Require form.model 0.10.0 and form.tools 0.5.0.
