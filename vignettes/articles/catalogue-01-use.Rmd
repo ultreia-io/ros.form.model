@@ -3,7 +3,7 @@ title: "Catalogues 1 — Find a catalogue record"
 output: html_document
 ---
 
-Look up a species code and find an observer by name using the ROS catalogues.
+Look up a species code and find a vessel by name using the ROS catalogues.
 
 ## 0. Prerequisites
 
@@ -34,53 +34,71 @@ ros_catalogues <- load_ros_catalogues()
 
 > Look up a code to find its English and scientific names.
 
-The lookup key identifies the catalogue, table and column. The species lookup also checks any aliases supplied by the catalogue.
+The species lookup is declared in [catalogues-configuration.yaml](../catalogues-configuration.yaml):
 
-The species code lookup uses `matching: exact` with `ignore_case: true`. Searching for `yft` returns the record for `YFT` (yellowfin tuna).
+```yaml
+catalogues:
+  code_lists:
+    tables:
+      refs_biology.species: code
+```
+
+The line `refs_biology.species: code` selects the `code` column of the species table. This shorthand uses the defaults `matching: exact` and `ignore_case: true`. The lookup compares the whole code and also checks any aliases supplied by the catalogue.
+
+Use the catalogue, table and column names from the YAML as the lookup key. Searching for `yft` finds `YFT` (yellowfin tuna) because case is ignored.
 
 ```{r look-up-species, eval=FALSE}
-find_catalogue_records(
+species_matches <- find_catalogue_records(
   ros_catalogues,
   lookup_key = "code_lists/refs_biology.species/code",
   value = "yft"
 )
 ```
 
-The returned row includes these fields.
+Display the species code and names.
 
-| `code` | `name_en`      | `name_scientific` |
-| ------ | -------------- | ----------------- |
-| YFT    | Yellowfin tuna | Thunnus albacares |
+```{r show-species, eval=FALSE}
+species_matches[c("code", "name_en", "name_scientific")]
+```
 
-## 3. Find an observer by name {#look-up-an-observer-by-name}
+```text
+    code        name_en   name_scientific
+418  YFT Yellowfin tuna Thunnus albacares
+```
 
-The observer’s `full_name` lookup uses `matching: name` with `ignore_case: true`. Searching for `MARIN Alex` would match an entry named `Alex Marin`.
+<span id="look-up-an-observer-by-name"></span>
 
-```{r look-up-observer, eval=FALSE}
-observer_matches <- find_catalogue_records(
+## 3. Find a vessel by name {#look-up-a-vessel-by-name}
+
+The vessel name lookup is declared in [catalogues-configuration.yaml](../catalogues-configuration.yaml):
+
+```yaml
+catalogues:
+  registries:
+    tables:
+      ros_meta.vessel:
+        vessel_name: {matching: name}
+```
+
+With `matching: name`, the words can appear in a different order. Search for `OCEAN BLUE`.
+
+```{r look-up-vessel, eval=FALSE}
+vessel_matches <- find_catalogue_records(
   ros_catalogues,
-  lookup_key = "registries/ros_meta.observer/full_name",
-  value = "MARIN Alex"
+  lookup_key = "registries/ros_meta.vessel/vessel_name",
+  value = "OCEAN BLUE"
 )
 ```
 
-Inspect the names and identifiers returned by the registry.
+Display the registered name, IOTC vessel identifier and flag code.
 
-```{r, eval=FALSE}
-observer_matches[c("full_name", "iotc_observer_identifier")]
+```{r show-vessels, eval=FALSE}
+vessel_matches[c("vessel_name", "iotc_vessel_identifier", "flag_code")]
 ```
 
-For example, two people could share the same name. These records are fictional.
-
-| full_name  | iotc_observer_identifier |
-| ---------- | ------------------------ |
-| Alex Marin | EXAMPLE-001              |
-| Alex Marin | EXAMPLE-002              |
-
-If you know the observer’s identifier, select the matching row.
-
-```{r, eval=FALSE}
-observer_matches[observer_matches$iotc_observer_identifier == "EXAMPLE-002", , drop = FALSE]
+```text
+    vessel_name iotc_vessel_identifier flag_code
+134  BLUE OCEAN             IOTC016214       KOR
 ```
 
 ## 4. Use different catalogue sources (optional) {#configure-other-sources}

@@ -17,24 +17,29 @@ For details on the model’s YAML format, see the [Form model reference in form.
 
 > Identify the worksheet and see how the model reads it.
 
-Use the `model` from the previous guide, or load it again.
+Load the longline 4.0.0 form model.
 
 ```{r setup, include=FALSE}
 library(ros.form.model)
 ```
 
 ```{r field-example-model}
-model <- load_ros_form_model(
+longline_form_model <- load_ros_form_model(
   gear = ROS_GEAR_LL,
   form_version = ROS_FORM_VERSION_4_0_0
 )
 ```
 
-Get the worksheet definitions and list their names in model order.
+Get the worksheet definitions.
 
 ```{r list-sheets}
-sheets <- form.model::get_form_sheets(model)
-names(sheets)
+sheet_definitions <- form.model::get_form_sheets(longline_form_model)
+```
+
+List the worksheet names in model order.
+
+```{r show-sheet-names}
+names(sheet_definitions)
 ```
 
 ### A cells worksheet
@@ -42,13 +47,13 @@ names(sheets)
 Select the `META` worksheet by its name.
 
 ```{r select-meta-sheet}
-meta_sheet <- sheets[["META"]]
+metadata_sheet <- sheet_definitions[["META"]]
 ```
 
 Read its layout type.
 
 ```{r inspect-layout}
-meta_sheet$layout$kind
+metadata_sheet$layout$kind
 ```
 
 The result shows that `META` is a `cells` worksheet.
@@ -56,7 +61,7 @@ The result shows that `META` is a `cells` worksheet.
 Find the extent of the declared cell addresses.
 
 ```{r inspect-meta-dimensions}
-form.model::get_minimum_sheet_dimensions(model, id = "META")
+form.model::get_minimum_sheet_dimensions(longline_form_model, id = "META")
 ```
 
 The declared addresses extend to row 21 and column 7. A cell outside the data returned by the reader is treated as empty.
@@ -66,13 +71,13 @@ The declared addresses extend to row 21 and column 7. A cell outside the data re
 Select `O-INFO`, which stores observer and trip details in rows.
 
 ```{r select-trip-sheet}
-trip_sheet <- sheets[["O-INFO"]]
+observer_trip_sheet <- sheet_definitions[["O-INFO"]]
 ```
 
 Read its layout type and first data row.
 
 ```{r inspect-table-layout}
-trip_sheet$layout[c("kind", "start_row")]
+observer_trip_sheet$layout[c("kind", "start_row")]
 ```
 
 The result shows that `O-INFO` is a `table` worksheet and its records begin on row 5.
@@ -80,7 +85,7 @@ The result shows that `O-INFO` is a `table` worksheet and its records begin on r
 Read the table’s dimensions.
 
 ```{r inspect-table-dimensions}
-form.model::get_minimum_sheet_dimensions(model, id = "O-INFO")
+form.model::get_minimum_sheet_dimensions(longline_form_model, id = "O-INFO")
 ```
 
 The result gives the number of field columns. A `NULL` row count means the model leaves the table’s height open.
@@ -89,12 +94,22 @@ The result gives the number of field columns. A `NULL` row count means the model
 
 > Turn a model field identifier into an Excel cell address.
 
-Load the `META` field definitions and select `META.liaison_officer_full_name`. A field identifier combines the sheet name and the field name.
+Get the field definitions for `META`. A field identifier combines the sheet name and the field name.
 
 ```{r select-field}
-meta_fields <- form.model::get_form_fields(model, sheet = "META")
-field <- meta_fields[["META.liaison_officer_full_name"]]
-field[c("row", "column", "mandatory")]
+metadata_fields <- form.model::get_form_fields(longline_form_model, sheet = "META")
+```
+
+Select the liaison officer’s full name field.
+
+```{r select-liaison-officer-name}
+liaison_officer_name_field <- metadata_fields[["META.liaison_officer_full_name"]]
+```
+
+Display its position and whether it is mandatory.
+
+```{r show-field-position}
+liaison_officer_name_field[c("row", "column", "mandatory")]
 ```
 
 The field is in row 9, column 4, so its Excel address is **D9**. The `mandatory` setting is `TRUE`, so the model requires a value there.
@@ -107,21 +122,32 @@ See [Keys and relationships](https://ultreia-io.github.io/form.model/model-speci
 
 ### Identify a row
 
-Inspect the primary key of `E-SET-CATCHES`.
+Select the `E-SET-CATCHES` worksheet.
+
+```{r select-catches-sheet}
+catches_sheet <- sheet_definitions[["E-SET-CATCHES"]]
+```
+
+Display the fields that make up its primary key.
 
 ```{r inspect-primary-key}
-unlist(sheets[["E-SET-CATCHES"]]$primary_key, use.names = FALSE)
+catches_sheet$primary_key
 ```
 
 The trip, set and catch IDs together identify each catch row. The key fields come from the selected version of the model.
 
 ### Find the parent row
 
-Inspect the parent key for `E-SET-HAULING-BITEOFFS`.
+Select the `E-SET-HAULING-BITEOFFS` worksheet.
 
 ```{r inspect-parent-key}
-biteoffs <- sheets[["E-SET-HAULING-BITEOFFS"]]
-biteoffs$parent_key
+hauling_biteoffs_sheet <- sheet_definitions[["E-SET-HAULING-BITEOFFS"]]
+```
+
+Display the parent key.
+
+```{r show-parent-key}
+hauling_biteoffs_sheet$parent_key
 ```
 
 The trip and set IDs link each record to its hauling row in `E-SET-HAULING`. The model derives these field names from the parent’s primary key, and `get_form_sheets()` includes them in the result.
@@ -131,7 +157,7 @@ The trip and set IDs link each record to its hauling row in `E-SET-HAULING`. The
 Inspect the biteoff sheet’s optional uniqueness rule.
 
 ```{r inspect-unique-key}
-unlist(biteoffs$unique_key, use.names = FALSE)
+hauling_biteoffs_sheet$unique_key
 ```
 
 When a row supplies trip, set and branchline configuration IDs, that combination must be unique. A row can leave the configuration ID blank.
@@ -139,7 +165,7 @@ When a row supplies trip, set and branchline configuration IDs, that combination
 Inspect which fields can satisfy the row’s information requirement.
 
 ```{r inspect-row-information}
-unlist(biteoffs$at_least_one$fields, use.names = FALSE)
+hauling_biteoffs_sheet$at_least_one$fields
 ```
 
 For a populated biteoff row, the model asks for a branchline configuration or a biteoff count. A count of zero satisfies the requirement. An entirely empty row is skipped, and a populated row without either value gets a warning.
@@ -148,12 +174,22 @@ For a populated biteoff row, the model asks for a branchline configuration or a 
 
 > Identify which catalogue tables the form uses.
 
-`form.model` derives the table IDs from the fields’ catalogue bindings. List the catalogues and show the first three code lists used by the model.
+`form.model` derives the table IDs from the fields’ catalogue bindings. Get the table IDs grouped by catalogue.
 
 ```{r inspect-catalogue-tables}
-catalogue_tables <- form.model::get_form_catalogue_table_ids(model)
-names(catalogue_tables)
-head(unlist(catalogue_tables$code_lists, use.names = FALSE), 3L)
+table_ids_by_catalogue <- form.model::get_form_catalogue_table_ids(longline_form_model)
+```
+
+List the catalogue names.
+
+```{r show-catalogue-names}
+names(table_ids_by_catalogue)
+```
+
+Display the first three code-list table IDs.
+
+```{r show-code-list-ids}
+head(table_ids_by_catalogue$code_lists, 3L)
 ```
 
 ## What’s next?

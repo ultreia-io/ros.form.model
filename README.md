@@ -77,7 +77,7 @@ library(ros.form.model)
 
 ### Catalogues
 
-1. [Find a catalogue record](https://ultreia-io.github.io/ros.form.model/articles/catalogue-01-use.html) — look up a species code or identify an observer.
+1. [Find a catalogue record](https://ultreia-io.github.io/ros.form.model/articles/catalogue-01-use.html) — look up a species code or find a vessel by name.
 2. [Save and reuse a snapshot](https://ultreia-io.github.io/ros.form.model/articles/catalogue-02-snapshot.html) — repeat a search offline with the same catalogue data.
 
 ## Further information
