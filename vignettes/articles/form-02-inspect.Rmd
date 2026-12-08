@@ -3,7 +3,7 @@ title: "Forms 2 — Inspect a form model"
 output: html_document
 ---
 
-In this guide, we’ll inspect the longline 4.1.0 model in R. We’ll find a worksheet, locate a field in Excel and read the keys that identify and link records.
+In this guide, we’ll inspect the longline 4.0.0 model in R. We’ll find a worksheet, locate a field in Excel and read the keys that identify and link records.
 
 ## 0. Prerequisites
 
@@ -26,7 +26,7 @@ library(ros.form.model)
 ```{r field-example-model}
 model <- load_ros_form_model(
   gear = ROS_GEAR_LL,
-  form_version = ROS_FORM_VERSION_4_1_0
+  form_version = ROS_FORM_VERSION_4_0_0
 )
 ```
 

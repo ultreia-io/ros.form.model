@@ -3,7 +3,7 @@ title: "Forms 1 — Load a form model"
 output: html_document
 ---
 
-In this guide, we’ll choose the ROS model for a longline 4.1.0 workbook, load it in R and confirm its version. A model describes the sheets and fields expected in a workbook.
+In this guide, we’ll choose the ROS model for a longline 4.0.0 workbook, load it in R and confirm its version. A model describes the sheets and fields expected in a workbook.
 
 ## 0. Prerequisites
 
@@ -34,12 +34,12 @@ ROS_AVAILABLE_FORM_VERSIONS
 
 > Read the definition for the chosen gear and version.
 
-For this example, select longline and version 4.1.0.
+For this example, select longline and version 4.0.0.
 
 ```{r load-form-model}
 model <- load_ros_form_model(
   gear = ROS_GEAR_LL,
-  form_version = ROS_FORM_VERSION_4_1_0
+  form_version = ROS_FORM_VERSION_4_0_0
 )
 ```
 
@@ -52,15 +52,15 @@ identity <- form.model::get_form_metadata(model)$form
 c(gear = identity$id, form_version = identity$version)
 ```
 
-The result identifies the gear as `ll` and the model version as `4.1.0`.
+The result identifies the gear as `ll` and the model version as `4.0.0`.
 
 ## Get the YAML definition
 
 ```{r model-downloads, echo=FALSE, results='asis'}
 if (identical(Sys.getenv("IN_PKGDOWN"), "true")) {
   cat(
-    "- [Download the longline 4.1.0 model](../models/4.1.0/ll-form.yaml)\n",
-    "- [Download the purse-seine 4.1.0 model](../models/4.1.0/ps-form.yaml)\n",
+    "- [Download the longline 4.0.0 model](../models/4.0.0/ll-form.yaml)\n",
+    "- [Download the purse-seine 4.0.0 model](../models/4.0.0/ps-form.yaml)\n",
     sep = ""
   )
 } else {

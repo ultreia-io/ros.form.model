@@ -67,11 +67,6 @@ Load `ros.form.model` at the start of each R session where you use it.
 library(ros.form.model)
 ```
 
-## Docs
-
-1. [Understand ROS form models](https://ultreia-io.github.io/ros.form.model/doc-01-form-overview.html) — see how tools use ROS form models and where to find the reference.
-2. [Understand ROS catalogues](https://ultreia-io.github.io/ros.form.model/doc-02-catalogue-overview.html) — see what the ROS catalogues contain and which source to use.
-
 ## Guides
 
 ### Forms
@@ -82,10 +77,8 @@ library(ros.form.model)
 
 ### Catalogues
 
-1. [Use ROS catalogues](https://ultreia-io.github.io/ros.form.model/articles/catalogue-01-use.html) — load the catalogues used by a form and look up a value.
-2. [Configure catalogue sources](https://ultreia-io.github.io/ros.form.model/articles/catalogue-02-sources.html) — use a different account, server or local directory.
-3. [Save and reuse a snapshot](https://ultreia-io.github.io/ros.form.model/articles/catalogue-03-snapshot.html) — save the catalogue data and lookup settings for a later run.
-4. [Explore catalogue records](https://ultreia-io.github.io/ros.form.model/articles/catalogue-04-search.html) — inspect aliases, narrow down several matches and filter a table.
+1. [Find a catalogue record](https://ultreia-io.github.io/ros.form.model/articles/catalogue-01-use.html) — look up a species code or identify an observer.
+2. [Save and reuse a snapshot](https://ultreia-io.github.io/ros.form.model/articles/catalogue-02-snapshot.html) — repeat a search offline with the same catalogue data.
 
 ## Further information
 

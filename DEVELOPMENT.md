@@ -28,7 +28,7 @@ Keep the form identifiers, version constants and packaged definitions consistent
 
 Each source provides `catalogue.csv`, `catalogue.yaml` and the data and alias files it declares. Snapshots keep the tables and aliases used by the selected form models.
 
-See [Prepare a snapshot](https://ultreia-io.github.io/ros.form.model/articles/catalogue-03-snapshot.html#prepare-snapshots) for the R example.
+See [Prepare a snapshot](https://ultreia-io.github.io/ros.form.model/articles/catalogue-02-snapshot.html#prepare-snapshots) for the R example.
 
 ## Local verification
 
