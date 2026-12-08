@@ -48,6 +48,10 @@ test_that("a sources file changes catalogue locations while retaining packaged l
     normalizePath(file.path(directory, "registries"), winslash = "/", mustWork = TRUE))
   expect_identical(configured$catalogues$registries$source$cache,
     file.path(normalizePath(directory, winslash = "/", mustWork = TRUE), "registry-cache"))
+
+  model <- load_ros_form_model(ROS_GEAR_LL, ROS_FORM_VERSION_4_0_0)
+  expect_error(load_ros_catalogues(models = list(model), sources_path = file),
+    "Missing catalogue source: code_lists", fixed = TRUE)
 })
 
 test_that("the package ships hosted catalogue source settings", {
@@ -81,7 +85,11 @@ test_that("preparing lookups selects a ROS model and uses the supplied sources",
   on.exit(unlink(workspace, recursive = TRUE))
   model <- resolve_ros_lookups(load_ros_form_model(ROS_GEAR_LL, ROS_FORM_VERSION_4_2_0))
   specs <- attr(model, "reference_lookups")
-  groups <- split(specs, vapply(specs, `[[`, character(1), "catalogue"))
+  models <- select_ros_catalogue_models(NULL)
+  all_specs <- do.call(c, unname(lapply(models, function(model) {
+    attr(resolve_ros_lookups(model), "reference_lookups")
+  })))
+  groups <- split(all_specs, vapply(all_specs, `[[`, character(1), "catalogue"))
 
   for (group in names(groups)) {
     directory <- file.path(workspace, group)
@@ -115,6 +123,15 @@ test_that("preparing lookups selects a ROS model and uses the supplied sources",
   expect_setequal(names(prepared$references), names(specs))
   species <- prepared$references[["code_lists/refs_biology.species/code"]]
   expect_identical(form.model::find_matching_row_indices(species, "YFT"), list(1L))
+
+  catalogues <- load_ros_catalogues(sources_path = sources_path)
+  expect_setequal(names(catalogues), unique(names(all_specs)))
+  key <- "code_lists/refs_biology.species/code"
+  expect_identical(find_catalogue_records(catalogues, key, "yft")$code, "YFT")
+
+  subset <- load_ros_catalogues(list(load_ros_form_model(ROS_GEAR_LL, ROS_FORM_VERSION_4_2_0)),
+    sources_path = sources_path)
+  expect_setequal(names(subset), names(specs))
 })
 
 test_that("catalogue searches return records using the requested lookup", {

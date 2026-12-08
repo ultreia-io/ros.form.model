@@ -8,7 +8,7 @@ prepare_ros_catalogue_snapshot(
   directory,
   code_lists = NULL,
   registries = NULL,
-  models,
+  models = NULL,
   configuration = read_ros_catalogues_configuration(),
   sources_path = NULL
 )
@@ -19,14 +19,14 @@ prepare_ros_catalogue_snapshot(
 \item{code_lists, registries}{Catalogue sources to use when \code{sources_path}
 is omitted. See \code{\link[form.model:create_catalogue_source]{form.model::create_catalogue_source()}}.}
 
-\item{models}{List of form models shared by exporters and validators.}
+\item{models}{Optional list of form models. Defaults to all gears and versions shipped with the package.}
 
 \item{configuration}{Lookup settings for explicit catalogue sources. Defaults
 to the bundled settings.}
 
 \item{sources_path}{Path to \code{catalogues-sources.yaml} for both catalogues.
 A missing registry password is requested through a secure prompt.
-Supply this path or explicit catalogue sources and lookup settings.}
+Defaults to the packaged sources when no source or configuration is supplied.}
 }
 \value{
 The normalized snapshot directory path.

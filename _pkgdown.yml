@@ -9,7 +9,7 @@ news:
 navbar:
   structure:
     left:
-      - docs
+      - terminology
       - guides
       - reference
       - news
@@ -20,15 +20,9 @@ navbar:
       - github
       - lightswitch
   components:
-    docs:
-      text: Docs
-      menu:
-        - text: Docs 1 — Understand ROS form models
-          href: doc-01-form-overview.html
-        - text: Docs 2 — Understand ROS catalogues
-          href: doc-02-catalogue-overview.html
-        - text: Terminology
-          href: terminology.html
+    terminology:
+      text: Terminology
+      href: terminology.html
     guides:
       text: Guides
       menu:
@@ -38,14 +32,10 @@ navbar:
           href: articles/form-02-inspect.html
         - text: Forms 3 — Split a workbook by trip
           href: articles/form-03-split.html
-        - text: Catalogues 1 — Use ROS catalogues
+        - text: Catalogues 1 — Find a catalogue record
           href: articles/catalogue-01-use.html
-        - text: Catalogues 2 — Configure catalogue sources
-          href: articles/catalogue-02-sources.html
-        - text: Catalogues 3 — Save and reuse a snapshot
-          href: articles/catalogue-03-snapshot.html
-        - text: Catalogues 4 — Explore catalogue records
-          href: articles/catalogue-04-search.html
+        - text: Catalogues 2 — Save and reuse a snapshot
+          href: articles/catalogue-02-snapshot.html
     reference:
       text: R API
       href: reference/index.html
@@ -71,28 +61,34 @@ reference:
     contents:
       - read_ros_catalogues_configuration
       - resolve_ros_lookups
+      - load_ros_catalogues
       - prepare_ros_catalogue_lookups
       - find_catalogue_records
       - prepare_ros_catalogue_snapshot
       - read_ros_catalogue_snapshot
 articles:
-  - title: Guides
+  - title: Forms
     contents:
       - articles/form-01-load
       - articles/form-02-inspect
       - articles/form-03-split
+  - title: Catalogues
+    contents:
       - articles/catalogue-01-use
-      - articles/catalogue-02-sources
-      - articles/catalogue-03-snapshot
-      - articles/catalogue-04-search
+      - articles/catalogue-02-snapshot
 
 redirects:
-  - [articles/model-01-overview.html, doc-01-form-overview.html]
+  - [doc-01-form-overview.html, 'articles/form-01-load.html']
+  - [doc-02-catalogue-overview.html, 'articles/catalogue-01-use.html']
+  - [articles/catalogue-02-sources.html, 'articles/catalogue-01-use.html#configure-other-sources']
+  - [articles/catalogue-03-snapshot.html, 'articles/catalogue-02-snapshot.html']
+  - [articles/catalogue-04-search.html, 'articles/catalogue-01-use.html#look-up-a-vessel-by-name']
+  - [articles/model-01-overview.html, 'articles/form-01-load.html']
   - [articles/model-02-load.html, articles/form-01-load.html]
   - [articles/model-03-inspect.html, articles/form-02-inspect.html]
   - [articles/model-04-split.html, articles/form-03-split.html]
-  - [articles/model-05-reference.html, doc-01-form-overview.html]
-  - [articles/model-02-reference.html, doc-01-form-overview.html]
+  - [articles/model-05-reference.html, 'articles/form-01-load.html']
+  - [articles/model-02-reference.html, 'articles/form-01-load.html']
   - [articles/model-01-use.html, articles/form-01-load.html]
   - [articles/model-use.html, articles/form-01-load.html]
   - [articles/ros.form.model.html, articles/form-01-load.html]
@@ -105,24 +101,24 @@ redirects:
   - [articles/model-05-split.html, articles/form-03-split.html]
   - [articles/model-split.html, articles/form-03-split.html]
   - [articles/catalogues-01-use.html, articles/catalogue-01-use.html]
-  - [articles/catalogues-02-sources.html, articles/catalogue-02-sources.html]
-  - [articles/catalogues-03-snapshot.html, articles/catalogue-03-snapshot.html]
-  - [articles/catalogues-04-search.html, articles/catalogue-04-search.html]
+  - [articles/catalogues-02-sources.html, 'articles/catalogue-01-use.html#configure-other-sources']
+  - [articles/catalogues-03-snapshot.html, 'articles/catalogue-02-snapshot.html']
+  - [articles/catalogues-04-search.html, 'articles/catalogue-01-use.html#look-up-a-vessel-by-name']
   - [articles/catalogues-use.html, articles/catalogue-01-use.html]
-  - [articles/catalogues-sources.html, articles/catalogue-02-sources.html]
-  - [articles/catalogues-snapshot.html, articles/catalogue-03-snapshot.html]
-  - [articles/catalogues-search.html, articles/catalogue-04-search.html]
+  - [articles/catalogues-sources.html, 'articles/catalogue-01-use.html#configure-other-sources']
+  - [articles/catalogues-snapshot.html, 'articles/catalogue-02-snapshot.html']
+  - [articles/catalogues-search.html, 'articles/catalogue-01-use.html#look-up-a-vessel-by-name']
   - [articles/reference-data.html, articles/catalogue-01-use.html]
   - [articles/catalogues.html, articles/catalogue-01-use.html]
-  - [articles/catalogues-advanced.html, 'articles/catalogue-01-use.html#prepare-snapshots']
-  - [catalogue-01-overview.html, doc-02-catalogue-overview.html]
-  - [articles/catalogue-01-overview.html, doc-02-catalogue-overview.html]
-  - [form-01-overview.html, doc-01-form-overview.html]
-  - [articles/form-01-overview.html, doc-01-form-overview.html]
+  - [articles/catalogues-advanced.html, 'articles/catalogue-02-snapshot.html#prepare-snapshots']
+  - [catalogue-01-overview.html, 'articles/catalogue-01-use.html']
+  - [articles/catalogue-01-overview.html, 'articles/catalogue-01-use.html']
+  - [form-01-overview.html, 'articles/form-01-load.html']
+  - [articles/form-01-overview.html, 'articles/form-01-load.html']
   - [articles/catalogue-02-use.html, articles/catalogue-01-use.html]
-  - [articles/catalogue-03-sources.html, articles/catalogue-02-sources.html]
-  - [articles/catalogue-04-snapshot.html, articles/catalogue-03-snapshot.html]
-  - [articles/catalogue-05-search.html, articles/catalogue-04-search.html]
+  - [articles/catalogue-03-sources.html, 'articles/catalogue-01-use.html#configure-other-sources']
+  - [articles/catalogue-04-snapshot.html, 'articles/catalogue-02-snapshot.html']
+  - [articles/catalogue-05-search.html, 'articles/catalogue-01-use.html#look-up-a-vessel-by-name']
   - [articles/form-02-load.html, articles/form-01-load.html]
   - [articles/form-03-inspect.html, articles/form-02-inspect.html]
   - [articles/form-04-split.html, articles/form-03-split.html]

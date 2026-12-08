@@ -232,7 +232,8 @@ test_that("snapshot preparation and reading reject conflicting frozen lookups", 
   conflicting <- resolve_ros_lookups(fixture$model, configuration)
   output <- file.path(fixture$root, "conflicting-snapshot")
 
-  expect_error(prepare_ros_catalogue_snapshot(output, models = list(original, conflicting)),
+  expect_error(prepare_ros_catalogue_snapshot(output, models = list(original, conflicting),
+    configuration = configuration),
     "Conflicting frozen lookup: stations/code", fixed = TRUE)
   expect_false(dir.exists(output))
   expect_error(read_ros_catalogue_snapshot(fixture$directory, list(original, conflicting)),
@@ -248,7 +249,8 @@ test_that("snapshot preparation rejects conflicting labels for one catalogue", {
   configuration$catalogues$code_lists$label <- "Alternative code lists"
   conflicting <- resolve_ros_lookups(model, configuration)
 
-  expect_error(prepare_ros_catalogue_snapshot(directory, models = list(original, conflicting)),
+  expect_error(prepare_ros_catalogue_snapshot(directory, models = list(original, conflicting),
+    configuration = configuration),
     "Conflicting catalogue label", fixed = TRUE)
   expect_false(dir.exists(directory))
 })
@@ -277,7 +279,31 @@ test_that("snapshot preparation rejects frozen lookup names that differ from the
   attr(model, "reference_lookups") <- lookups
   output <- tempfile("snapshot-invalid-lookup-")
 
-  expect_error(prepare_ros_catalogue_snapshot(output, models = list(model)),
+  expect_error(prepare_ros_catalogue_snapshot(output, models = list(model), configuration = configuration),
     "Frozen lookup name must equal its column: refs_admin.countries/country_code", fixed = TRUE)
   expect_false(file.exists(output))
+})
+
+test_that("directory-only snapshots select all packaged models and the hosted sources", {
+  survey <- system.file("examples/survey", package = "form.model", mustWork = TRUE)
+  model <- form.model::read_form_model(file.path(survey, "form-model.yaml"))
+  target <- file.path(survey, "catalogues", "target")
+  selected <- character()
+  directory <- tempfile()
+  on.exit(unlink(directory, recursive = TRUE))
+  snapshot <- with_mocked_bindings(
+    prepare_ros_catalogue_snapshot(directory),
+    load_ros_form_model = function(gear, form_version) {
+      selected <<- c(selected, paste(gear, form_version))
+      model
+    },
+    read_ros_catalogues_configuration = function(sources_path, prompt) {
+      expect_identical(sources_path, system.file("catalogues-sources.yaml", package = "ros.form.model"))
+      expect_true(prompt)
+      form.model::read_catalogues_configuration(file.path(target, "catalogues-configuration.yaml"),
+        sources_path = file.path(target, "catalogues-sources.yaml"))
+    }
+  )
+  expect_equal(sort(selected), sort(as.vector(outer(ROS_AVAILABLE_GEARS, ROS_AVAILABLE_FORM_VERSIONS, paste))))
+  expect_true(length(read_ros_catalogue_snapshot(snapshot, list(model))) > 0)
 })
