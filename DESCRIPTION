@@ -15,10 +15,10 @@ URL: https://ultreia-io.github.io/ros.form.model/,
 BugReports: https://github.com/ultreia-io/ros.form.model/issues
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: askpass, form.model (>= 0.10.0), form.tools (>= 0.5.0), readxl
+Imports: askpass, form.model (>= 0.11.0), form.tools (>= 0.5.0), readxl
 Suggests: knitr, openxlsx, pkgload, rmarkdown, testthat (>= 3.0.0)
 VignetteBuilder: knitr
-Remotes: ultreia-io/form.model@0.10.0,
+Remotes: ultreia-io/form.model@0.11.0,
     ultreia-io/form.tools@0.5.0
 Config/testthat/edition: 3
 Config/Needs/coverage: covr, xml2
