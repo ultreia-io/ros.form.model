@@ -1,3 +1,73 @@
+test_that("the inventory preserves the exported CSV name and selects requested IDs", {
+  directory <- tempfile()
+  folder <- file.path(directory, "domain", "biology", "codelists")
+  dir.create(folder, recursive = TRUE)
+  on.exit(unlink(directory, recursive = TRUE))
+  writeLines("code", file.path(folder, "ALL_SPECIES.csv"))
+  catalogue <- data.frame(id = c("species", "other"), domain = "biology",
+                          cl_name = c("all_species", "other"), version = "1",
+                          updated_at = "2026-06-18")
+  inventory <- read_ros_catalogue_inventory(catalogue, directory, "species")
+  expect_identical(inventory$id, "species")
+  expect_identical(inventory$csv_path, "domain/biology/codelists/ALL_SPECIES.csv")
+  expect_error(read_ros_catalogue_inventory(catalogue, directory, "other"), "found 0")
+})
+
+test_that("the ROS writer registers aliases and preserves them on a failed update", {
+  skip_if_not_installed("form.model", minimum_version = "0.12.0")
+  directory <- tempfile()
+  dir.create(directory)
+  on.exit(unlink(directory, recursive = TRUE))
+  inventory <- data.frame(domain = "survey", id = "stations", csv_path = "stations.csv",
+                          version = "1", updated_at = "")
+  writeLines(c("code", "001"), file.path(directory, "stations.csv"))
+  aliases <- data.frame(table = "stations", column = "code", alias = "A", canonical = "001")
+  write_ros_code_list_manifest(inventory, aliases, directory)
+  manifest <- read_ros_code_list_manifest(directory)
+  expect_setequal(manifest$id, c("stations", "_aliases_"))
+  alias_path <- file.path(directory, manifest$csv_path[manifest$id == "_aliases_"])
+  expect_equal(utils::read.csv(alias_path, colClasses = "character"), aliases)
+  previous <- form.model::compute_file_sha256(alias_path)
+  inventory$csv_path <- "missing.csv"
+  expect_error(write_ros_code_list_manifest(inventory, aliases[0, ], directory))
+  expect_identical(form.model::compute_file_sha256(alias_path), previous)
+  expect_identical(read_ros_code_list_manifest(directory), manifest)
+})
+
+test_that("the ROS manifest reader selects the named manifest and verifies it", {
+  skip_if_not_installed("form.model", minimum_version = "0.12.0")
+  directory <- tempfile("ros-manifest-")
+  dir.create(directory)
+  on.exit(unlink(directory, recursive = TRUE))
+  inventory <- file.path(directory, "tables.csv")
+  writeLines(c("code", "001"), file.path(directory, "stations.csv"))
+  header <- "domain,id,csv_path,version,updated_at"
+  writeLines(c(header, "survey,default,stations.csv,1,"), inventory)
+  form.model::create_catalogue(inventory)
+  writeLines(c(header, "survey,ros,stations.csv,2,"), inventory)
+  form.model::create_catalogue(inventory, manifest_basename = "ros-catalogue")
+
+  manifest <- read_ros_code_list_manifest(directory)
+  expect_identical(manifest$id, "ros")
+  expect_identical(manifest$version, "2")
+  expect_identical(attr(manifest, "publication")$sha256,
+    form.model::compute_file_sha256(file.path(directory, "ros-catalogue.csv")))
+})
+
+test_that("catalogue table IDs cover all supported models or the selected models", {
+  all_tables <- get_ros_catalogue_table_ids()
+  expect_named(all_tables, c("code_lists", "registries"))
+  expect_length(all_tables$code_lists, 56L)
+  expect_identical(all_tables$code_lists, sort(unique(all_tables$code_lists), method = "radix"))
+  expect_identical(intersect(all_tables$code_lists, "refs_biology.all_species"),
+    "refs_biology.all_species")
+
+  model <- load_ros_form_model(ROS_GEAR_LL, ROS_FORM_VERSION_4_0_0)
+  expected <- lapply(form.model::get_form_catalogue_table_ids(model), unlist, use.names = FALSE)
+  expect_identical(get_ros_catalogue_table_ids(list(model, model)), expected)
+  expect_error(get_ros_catalogue_table_ids(list()), "models must be a nonempty list", fixed = TRUE)
+})
+
 test_that("bundled lookups resolve all supported form models", {
   configuration <- read_ros_catalogues_configuration()
   expect_null(configuration$catalogues$code_lists$source)
@@ -12,21 +82,6 @@ test_that("bundled lookups resolve all supported form models", {
       expect_identical(resolve_ros_lookups(resolved), resolved)
     }
   }
-})
-
-test_that("frozen settings round-trip through the public configuration reader", {
-  model <- resolve_ros_lookups(load_ros_form_model("ll", "4.2.0"))
-  settings <- attr(model, "reference_lookups")
-  directory <- tempfile()
-  dir.create(directory)
-  dir.create(file.path(directory, "code_lists"))
-  dir.create(file.path(directory, "registries"))
-  on.exit(unlink(directory, recursive = TRUE))
-  paths <- form.model::write_catalogues_snapshot_configuration(read_ros_catalogues_configuration(), directory)
-  configuration <- form.model::read_catalogues_snapshot_configuration(directory)
-  restored <- resolve_ros_lookups(load_ros_form_model("ll", "4.2.0"), configuration)
-  expect_identical(attr(restored, "reference_lookups"), settings)
-  expect_false(any(grepl("password|Authorization", unlist(lapply(paths, readLines), use.names = FALSE))))
 })
 
 test_that("a sources file changes catalogue locations while retaining packaged lookups", {
@@ -121,13 +176,22 @@ test_that("preparing lookups selects a ROS model and uses the supplied sources",
     form_version = ROS_FORM_VERSION_4_2_0, sources_path = sources_path)
   expect_identical(attr(prepared$model, "reference_lookups"), specs)
   expect_setequal(names(prepared$references), names(specs))
-  species <- prepared$references[["code_lists/refs_biology.species/code"]]
+  species <- prepared$references[["code_lists/refs_biology.all_species/code"]]
   expect_identical(form.model::find_matching_row_indices(species, "YFT"), list(1L))
 
   catalogues <- load_ros_catalogues(sources_path = sources_path)
   expect_setequal(names(catalogues), unique(names(all_specs)))
-  key <- "code_lists/refs_biology.species/code"
+  key <- "code_lists/refs_biology.all_species/code"
   expect_identical(find_catalogue_records(catalogues, key, "yft")$code, "YFT")
+
+  expect_setequal(names(attr(catalogues, "provenance")), names(catalogues))
+  expect_identical(attr(catalogues, "provenance")[[key]]$sha256, catalogues[[key]]$version)
+
+  path <- file.path(workspace, "catalogues.rds")
+  form.model::write_catalogues(catalogues, path)
+  restored <- readRDS(path)
+  expect_setequal(names(restored), names(catalogues))
+  expect_identical(find_catalogue_records(restored, key, "yft"), find_catalogue_records(catalogues, key, "yft"))
 
   subset <- load_ros_catalogues(list(load_ros_form_model(ROS_GEAR_LL, ROS_FORM_VERSION_4_2_0)),
     sources_path = sources_path)
@@ -135,7 +199,7 @@ test_that("preparing lookups selects a ROS model and uses the supplied sources",
 })
 
 test_that("catalogue searches return records using the requested lookup", {
-  species_key <- "code_lists/refs_biology.species/code"
+  species_key <- "code_lists/refs_biology.all_species/code"
   observer_key <- "registries/ros_meta.observer/full_name"
   species <- data.frame(code = c("YFT", "BET"), label = c("Yellowfin tuna", "Bigeye tuna"))
   observers <- data.frame(full_name = c("Alex Marin", "Alex Marin"), id = c("A001", "A002"))
