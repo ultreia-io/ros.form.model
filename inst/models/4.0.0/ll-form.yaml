@@ -300,7 +300,7 @@ sheets:
       observed_trip_id: {type: string}
       set_id: {type: string}
       catch_id: {type: string}
-      species: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.species, lookup: code}}
+      species: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.all_species, lookup: code}}
       fate_type: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.fate_types, lookup: code}}
       fate_code: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.fates, lookup: code}}
       sampling_method: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.sampling_methods_for_catch_estimation, lookup: code}}

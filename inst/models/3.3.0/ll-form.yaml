@@ -65,10 +65,10 @@ sheets:
       vessel_information_identification_contact_fax_2: {type: string}
       vessel_information_identification_contact_email_1: {type: email}
       vessel_information_identification_contact_email_2: {type: email}
-      vessel_information_identification_licensed_target_species_species_1_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.species, lookup: code}}
-      vessel_information_identification_licensed_target_species_species_2_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.species, lookup: code}}
-      vessel_information_identification_licensed_target_species_species_3_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.species, lookup: code}}
-      vessel_information_identification_licensed_target_species_species_4_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.species, lookup: code}}
+      vessel_information_identification_licensed_target_species_species_1_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.all_species, lookup: code}}
+      vessel_information_identification_licensed_target_species_species_2_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.all_species, lookup: code}}
+      vessel_information_identification_licensed_target_species_species_3_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.all_species, lookup: code}}
+      vessel_information_identification_licensed_target_species_species_4_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.all_species, lookup: code}}
       vessel_information_identification_main_fishing_gear_code: {type: string, reference: {catalogue: code_lists, table: refs_fishery_config.gears, lookup: code}}
       vessel_information_owner_and_personnel_owner_full_name: {type: string}
       vessel_information_owner_and_personnel_owner_nationality_code: {type: string}
@@ -228,10 +228,10 @@ sheets:
       setting_operations_num_hooks_between_floats: {mandatory: true, type: integer}
       setting_operations_shark_lines_set: {mandatory: true, type: boolean}
       setting_operations_shark_lines_num_lines: {type: integer}
-      setting_operations_target_species_species_1_code: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.species, lookup: code}}
-      setting_operations_target_species_species_2_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.species, lookup: code}}
-      setting_operations_target_species_species_3_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.species, lookup: code}}
-      setting_operations_target_species_species_4_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.species, lookup: code}}
+      setting_operations_target_species_species_1_code: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.all_species, lookup: code}}
+      setting_operations_target_species_species_2_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.all_species, lookup: code}}
+      setting_operations_target_species_species_3_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.all_species, lookup: code}}
+      setting_operations_target_species_species_4_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.all_species, lookup: code}}
       setting_operations_vms_on: {type: boolean}
   E-SET-LIGHTS:
     layout: {kind: table, start_row: 6}
@@ -270,7 +270,7 @@ sheets:
       observed_trip_number: {type: string}
       set_number: {type: string}
       setting_operations_baits_details_bait_condition_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.bait_conditions, lookup: code}}
-      setting_operations_baits_details_bait_species_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.species, lookup: code}}
+      setting_operations_baits_details_bait_species_code: {type: string, reference: {catalogue: code_lists, table: refs_biology.all_species, lookup: code}}
       setting_operations_baits_details_bait_percentage: {mandatory: true, type: number}
       setting_operations_baits_details_bait_dye_colour: {type: string}
   E-SET-MITIGATION-MEASURES:
@@ -335,7 +335,7 @@ sheets:
       observed_trip_number: {type: string}
       set_number: {type: string}
       catch_number: {type: string}
-      catch_details_species_code: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.species, lookup: code}}
+      catch_details_species_code: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.all_species, lookup: code}}
       catch_details_fate_type_code: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.fate_types, lookup: code}}
       catch_details_fate_code: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.fates, lookup: code}}
       catch_details_sampling_method_code: {mandatory: true, type: string, reference: {catalogue: code_lists, table: refs_biology.sampling_methods_for_catch_estimation, lookup: code}}
