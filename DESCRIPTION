@@ -19,7 +19,7 @@ Imports: askpass, form.model (>= 0.12.0), form.tools (>= 0.5.1), readxl
 Suggests: knitr, openxlsx, pkgload, rmarkdown, testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Remotes: ultreia-io/form.model@*release,
-    ultreia-io/form.tools@0.5.1
+    ultreia-io/form.tools@*release
 Config/testthat/edition: 3
 Config/Needs/coverage: covr, xml2
 Roxygen: list(markdown = TRUE)
