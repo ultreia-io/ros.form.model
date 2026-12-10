@@ -18,7 +18,7 @@ use every gear and version included in this package.}
 sources shipped with this package.}
 }
 \value{
-A named list of lookup indexes for \code{\link[=find_catalogue_records]{find_catalogue_records()}}.
+A named list of lookup indexes with table and alias provenance for search and validation.
 }
 \description{
 Load searchable records from the ROS catalogues

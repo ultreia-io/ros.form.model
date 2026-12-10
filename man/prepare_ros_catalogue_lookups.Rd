@@ -31,5 +31,5 @@ The required catalogue tables are loaded and verified before the
 lookups are prepared. R prompts for the private registry password if needed.
 }
 \seealso{
-\code{\link[=prepare_ros_catalogue_snapshot]{prepare_ros_catalogue_snapshot()}}
+\code{\link[form.model:write_catalogues]{form.model::write_catalogues()}}
 }

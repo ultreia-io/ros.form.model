@@ -26,7 +26,7 @@ The package provides form definitions for both LL and PS across all supported ve
 
 Choose a gear and form version to load the corresponding ROS form model. Use `form.model` to inspect its structure.
 
-The same model can be shared across the tools below. `ros.form.model` also configures the IOTC code lists and ROS registries used by each model. Tools that use these catalogues can save a snapshot of the required tables, aliases and lookup settings for later runs.
+The same model can be shared across the tools below. `ros.form.model` also configures the IOTC code lists and ROS registries used by each model. Tools that use these catalogues can save the prepared catalogues in an RDS file for later runs.
 
 | Name              | Purpose                                                                            | Sources                                                                                                   |
 | ----------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -78,7 +78,7 @@ library(ros.form.model)
 ### Catalogues
 
 1. [Find a catalogue record](https://ultreia-io.github.io/ros.form.model/articles/catalogue-01-use.html) — look up a species code or find a vessel by name.
-2. [Save and reuse a snapshot](https://ultreia-io.github.io/ros.form.model/articles/catalogue-02-snapshot.html) — repeat a search offline with the same catalogue data.
+2. [Save and reuse catalogues](https://ultreia-io.github.io/ros.form.model/articles/catalogue-02-save.html) — repeat a search offline with the same catalogue data.
 
 ## Further information
 

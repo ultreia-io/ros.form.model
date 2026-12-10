@@ -10,7 +10,7 @@ The files organize functions in one package namespace. You do not source each fi
 | --- | --- |
 | `constants.R` | Declare supported ROS gears and model versions. |
 | `form.R` | Load and check the selected form definition. |
-| `catalogue.R` | Read catalogue configuration, resolve lookups and manage snapshots. |
+| `catalogue.R` | Read catalogue configuration, resolve lookups and prepare searchable records. |
 | `split.R` | Check ROS workbooks and split them by observed trip. |
 | `ros.form.model-package.R` | Provide package-level documentation. |
 
@@ -26,9 +26,9 @@ Keep the form identifiers, version constants and packaged definitions consistent
 
 `inst/catalogues-sources.yaml` contains the connection settings for the hosted ROS catalogues.
 
-Each source provides `catalogue.csv`, `catalogue.yaml` and the data and alias files it declares. Snapshots keep the tables and aliases used by the selected form models.
+Each source provides `catalogue.csv`, `catalogue.yaml` and the data and alias files it declares. Prepared catalogues include the records and aliases used by the selected form models.
 
-See [Prepare a snapshot](https://ultreia-io.github.io/ros.form.model/articles/catalogue-02-snapshot.html#prepare-snapshots) for the R example.
+See [Save and reuse catalogues](https://ultreia-io.github.io/ros.form.model/articles/catalogue-02-save.html) for the R example.
 
 ## Local verification
 

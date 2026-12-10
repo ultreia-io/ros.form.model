@@ -1,0 +1,61 @@
+---
+title: "Catalogues 2 — Save and reuse catalogues"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Catalogues 2 — Save and reuse catalogues}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+In this guide, we’ll save the catalogues for all ROS models in the installed package and search the saved data in a later R session.
+
+## 0. Prerequisites
+
+Start a new R session and load `ros.form.model` (see [Install and use](https://ultreia-io.github.io/ros.form.model/index.html#install-and-use)).
+
+Have access to the catalogue sources you want to save. For the hosted ROS catalogues, have your registry credentials ready. See [Find a catalogue record](https://ultreia-io.github.io/ros.form.model/articles/catalogue-01-use.html) for the default sources.
+
+## 1. Save the ROS catalogues
+
+Load the records for all supported gears and form versions. Use the optional `models` argument if you only need particular forms.
+
+```{r, eval=FALSE}
+ros_catalogues <- ros.form.model::load_ros_catalogues()
+```
+
+Save the records, aliases and lookup settings together.
+
+```{r, eval=FALSE}
+form.model::write_catalogues(
+  ros_catalogues,
+  "ros-catalogues.rds"
+)
+```
+
+## 2. Search the saved records offline
+
+In another R session, open the saved file.
+
+```{r, eval=FALSE}
+ros_catalogues <- readRDS("ros-catalogues.rds")
+```
+
+Check when it was written (UTC).
+
+```{r, eval=FALSE}
+attr(ros_catalogues, "created_at")
+```
+
+Search the saved species records.
+
+```{r, eval=FALSE}
+species_matches <- ros.form.model::find_catalogue_records(
+  ros_catalogues,
+  lookup_key = "code_lists/refs_biology.all_species/code",
+  value = "YFT"
+)
+```
+
+```{r, eval=FALSE}
+species_matches[c("code", "name_en")]
+```

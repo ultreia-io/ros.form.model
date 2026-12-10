@@ -24,7 +24,7 @@ ROS forms use two catalogues.
 
 Load the tables used across all gears and form versions in the installed package.
 
-If R displays `Value for ROS_REGISTRY_PASSWORD`, enter your private registry password. R reuses it whenever the sources file requests that variable again in the same session, including when you create a snapshot.
+If R displays `Value for ROS_REGISTRY_PASSWORD`, enter your private registry password. R reuses it whenever the sources file requests that variable again in the same session.
 
 ```{r prepare-lookups, eval=FALSE}
 ros_catalogues <- load_ros_catalogues()
@@ -40,17 +40,17 @@ The species lookup is declared in [catalogues-configuration.yaml](../catalogues-
 catalogues:
   code_lists:
     tables:
-      refs_biology.species: code
+      refs_biology.all_species: code
 ```
 
-The line `refs_biology.species: code` selects the `code` column of the species table. This shorthand uses the defaults `matching: exact` and `ignore_case: true`. The lookup compares the whole code and also checks any aliases supplied by the catalogue.
+The line `refs_biology.all_species: code` selects the `code` column of the species table. This shorthand uses the defaults `matching: exact` and `ignore_case: true`. The lookup compares the whole code and also checks any aliases supplied by the catalogue.
 
 Use the catalogue, table and column names from the YAML as the lookup key. Searching for `yft` finds `YFT` (yellowfin tuna) because case is ignored.
 
 ```{r look-up-species, eval=FALSE}
 species_matches <- find_catalogue_records(
   ros_catalogues,
-  lookup_key = "code_lists/refs_biology.species/code",
+  lookup_key = "code_lists/refs_biology.all_species/code",
   value = "yft"
 )
 ```
@@ -117,4 +117,4 @@ See the [catalogue specification](https://ultreia-io.github.io/form.model/catalo
 
 ## What’s next?
 
-[Save and reuse a snapshot](catalogue-02-snapshot.html) to repeat the search offline with the same catalogue records.
+[Save and reuse catalogues](catalogue-02-save.html) to repeat the search offline with the same catalogue records.

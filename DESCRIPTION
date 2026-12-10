@@ -7,7 +7,7 @@ Authors@R:
            comment = c(ORCID = "0009-0007-1802-5256", URL = "https://ultreia.io"))
 Description: Provides versioned Indian Ocean Tuna Commission Regional Observer
     Scheme form definitions for longline and purse-seine workbooks. Configures
-    catalogue lookups and prepares verified reference snapshots for use by
+    catalogue lookups and prepares searchable catalogue records for use by
     exporters, importers and validators.
 License: GPL-3
 URL: https://ultreia-io.github.io/ros.form.model/,
