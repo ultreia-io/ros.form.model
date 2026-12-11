@@ -1,10 +1,11 @@
 schema_version: "1.0.0"
 catalogues:
   code_lists:
-    url: https://ros.ultreia.io/references/code_lists/
-    cache: ~/.cache/ros.form.references/code_lists
+    url: https://data.iotc.org/reference/latest/
+    manifest_basename: ros-catalogue
+    cache: ~/.cache/ros.form.model/iotc/code_lists
   registries:
-    url: https://ros.ultreia.io/references/registries/
+    url: https://data.iotc.org/ros/registries/
     user: ros-registries
     password: !env ROS_REGISTRY_PASSWORD
-    cache: ~/.cache/ros.form.references/registries
+    cache: ~/.cache/ros.form.model/iotc/registries
