@@ -1,0 +1,11 @@
+schema_version: "1.0.0"
+catalogues:
+  code_lists:
+    url: https://ros.ultreia.io/references/code_lists/
+    manifest_basename: ros-catalogue
+    cache: ~/.cache/ros.form.model/ultreiaio/code_lists
+  registries:
+    url: https://ros.ultreia.io/references/registries/
+    user: ros-registries
+    password: !env ROS_REGISTRY_PASSWORD
+    cache: ~/.cache/ros.form.model/ultreiaio/registries
