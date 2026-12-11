@@ -26,7 +26,7 @@ The package provides form definitions for both LL and PS across all supported ve
 
 Choose a gear and form version to load the corresponding ROS form model. Use `form.model` to inspect its structure.
 
-The same model can be shared across the tools below. `ros.form.model` also configures the IOTC code lists and ROS registries used by each model. Tools that use these catalogues can save the prepared catalogues in an RDS file for later runs.
+The same model can be shared across the tools below. `ros.form.model` also loads the official IOTC code lists and private ROS registries from `data.iotc.org`. Tools that use these catalogues can save the prepared catalogues in an RDS file for later runs.
 
 | Name              | Purpose                                                                            | Sources                                                                                                   |
 | ----------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |

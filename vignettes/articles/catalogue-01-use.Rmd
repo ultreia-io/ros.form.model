@@ -12,15 +12,17 @@ Before starting this guide, make sure:
 - You have [installed and loaded ros.form.model](../index.html#install-and-use).
 - You have access to the private ROS registry catalogue.
 
+<span id="configure-other-sources"></span>
+
 ## 1. Load the ROS catalogues {#setup-catalogues}
 
 > Use the catalogue sources supplied with the package.
 
-ROS forms use two catalogues.
+Both ROS catalogues are hosted by the IOTC.
 
 - The public **code-list catalogue** provides the IOTC standard codes that ROS forms use to record and exchange observations.
   Browse the [IOTC Reference Data website](https://data.iotc.org/reference/latest/) for the published code lists and their definitions.
-- The private **registry catalogue** is used to maintain the ROS programme’s internal registers, including records for people and vessels.
+- The [private **registry catalogue**](https://data.iotc.org/ros/registries/) is used to maintain the ROS programme’s internal registers, including records for people and vessels.
 
 Load the tables used across all gears and form versions in the installed package.
 
@@ -63,7 +65,7 @@ species_matches[c("code", "name_en", "name_scientific")]
 
 ```text
     code        name_en   name_scientific
-418  YFT Yellowfin tuna Thunnus albacares
+423  YFT Yellowfin tuna Thunnus albacares
 ```
 
 <span id="look-up-an-observer-by-name"></span>
@@ -100,20 +102,6 @@ vessel_matches[c("vessel_name", "iotc_vessel_identifier", "flag_code")]
     vessel_name iotc_vessel_identifier flag_code
 134  BLUE OCEAN             IOTC016214       KOR
 ```
-
-## 4. Use different catalogue sources (optional) {#configure-other-sources}
-
-Download [catalogues-sources.yaml](../catalogues-sources.yaml) to your working directory. Change `user` for a different registry account or `url` for a different server or local catalogue folder. Relative folder paths start at the sources file. Keep each private account’s cache separate.
-
-Pass your copy when loading the catalogues.
-
-```{r, eval=FALSE}
-ros_catalogues <- load_ros_catalogues(
-  sources_path = "catalogues-sources.yaml"
-)
-```
-
-See the [catalogue specification](https://ultreia-io.github.io/form.model/catalogue-specification.html) for the source settings and lookup definitions.
 
 ## What’s next?
 

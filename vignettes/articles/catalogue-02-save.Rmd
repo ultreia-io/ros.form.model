@@ -13,7 +13,7 @@ In this guide, we’ll save the catalogues for all ROS models in the installed p
 
 Start a new R session and load `ros.form.model` (see [Install and use](https://ultreia-io.github.io/ros.form.model/index.html#install-and-use)).
 
-Have access to the catalogue sources you want to save. For the hosted ROS catalogues, have your registry credentials ready. See [Find a catalogue record](https://ultreia-io.github.io/ros.form.model/articles/catalogue-01-use.html) for the default sources.
+Have your IOTC registry credentials ready. The package loads the public IOTC code lists and private ROS registries as shown in [Find a catalogue record](https://ultreia-io.github.io/ros.form.model/articles/catalogue-01-use.html).
 
 ## 1. Save the ROS catalogues
 
