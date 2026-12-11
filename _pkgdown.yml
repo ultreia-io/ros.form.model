@@ -34,8 +34,8 @@ navbar:
           href: articles/form-03-split.html
         - text: Catalogues 1 — Find a catalogue record
           href: articles/catalogue-01-use.html
-        - text: Catalogues 2 — Save and reuse a snapshot
-          href: articles/catalogue-02-snapshot.html
+        - text: Catalogues 2 — Save and reuse catalogues
+          href: articles/catalogue-02-save.html
     reference:
       text: R API
       href: reference/index.html
@@ -60,12 +60,13 @@ reference:
   - title: Catalogues
     contents:
       - read_ros_catalogues_configuration
+      - read_ros_code_list_manifest
+      - write_ros_catalogue
       - resolve_ros_lookups
+      - get_ros_catalogue_table_ids
       - load_ros_catalogues
       - prepare_ros_catalogue_lookups
       - find_catalogue_records
-      - prepare_ros_catalogue_snapshot
-      - read_ros_catalogue_snapshot
 articles:
   - title: Forms
     contents:
@@ -75,13 +76,14 @@ articles:
   - title: Catalogues
     contents:
       - articles/catalogue-01-use
-      - articles/catalogue-02-snapshot
+      - articles/catalogue-02-save
 
 redirects:
+  - [articles/catalogue-02-snapshot.html, articles/catalogue-02-save.html]
   - [doc-01-form-overview.html, 'articles/form-01-load.html']
   - [doc-02-catalogue-overview.html, 'articles/catalogue-01-use.html']
   - [articles/catalogue-02-sources.html, 'articles/catalogue-01-use.html#configure-other-sources']
-  - [articles/catalogue-03-snapshot.html, 'articles/catalogue-02-snapshot.html']
+  - [articles/catalogue-03-snapshot.html, 'articles/catalogue-02-save.html']
   - [articles/catalogue-04-search.html, 'articles/catalogue-01-use.html#look-up-a-vessel-by-name']
   - [articles/model-01-overview.html, 'articles/form-01-load.html']
   - [articles/model-02-load.html, articles/form-01-load.html]
@@ -102,22 +104,22 @@ redirects:
   - [articles/model-split.html, articles/form-03-split.html]
   - [articles/catalogues-01-use.html, articles/catalogue-01-use.html]
   - [articles/catalogues-02-sources.html, 'articles/catalogue-01-use.html#configure-other-sources']
-  - [articles/catalogues-03-snapshot.html, 'articles/catalogue-02-snapshot.html']
+  - [articles/catalogues-03-snapshot.html, 'articles/catalogue-02-save.html']
   - [articles/catalogues-04-search.html, 'articles/catalogue-01-use.html#look-up-a-vessel-by-name']
   - [articles/catalogues-use.html, articles/catalogue-01-use.html]
   - [articles/catalogues-sources.html, 'articles/catalogue-01-use.html#configure-other-sources']
-  - [articles/catalogues-snapshot.html, 'articles/catalogue-02-snapshot.html']
+  - [articles/catalogues-snapshot.html, 'articles/catalogue-02-save.html']
   - [articles/catalogues-search.html, 'articles/catalogue-01-use.html#look-up-a-vessel-by-name']
   - [articles/reference-data.html, articles/catalogue-01-use.html]
   - [articles/catalogues.html, articles/catalogue-01-use.html]
-  - [articles/catalogues-advanced.html, 'articles/catalogue-02-snapshot.html#prepare-snapshots']
+  - [articles/catalogues-advanced.html, 'articles/catalogue-02-save.html']
   - [catalogue-01-overview.html, 'articles/catalogue-01-use.html']
   - [articles/catalogue-01-overview.html, 'articles/catalogue-01-use.html']
   - [form-01-overview.html, 'articles/form-01-load.html']
   - [articles/form-01-overview.html, 'articles/form-01-load.html']
   - [articles/catalogue-02-use.html, articles/catalogue-01-use.html]
   - [articles/catalogue-03-sources.html, 'articles/catalogue-01-use.html#configure-other-sources']
-  - [articles/catalogue-04-snapshot.html, 'articles/catalogue-02-snapshot.html']
+  - [articles/catalogue-04-snapshot.html, 'articles/catalogue-02-save.html']
   - [articles/catalogue-05-search.html, 'articles/catalogue-01-use.html#look-up-a-vessel-by-name']
   - [articles/form-02-load.html, articles/form-01-load.html]
   - [articles/form-03-inspect.html, articles/form-02-inspect.html]

@@ -34,7 +34,7 @@ resolve_ros_lookups <- function(model, configuration = NULL) {
 #'   `references`, as returned by [form.model::prepare_form_catalogue_lookups()].
 #' @details The required catalogue tables are loaded and verified before the
 #'   lookups are prepared. R prompts for the private registry password if needed.
-#' @seealso [prepare_ros_catalogue_snapshot()]
+#' @seealso [form.model::write_catalogues()]
 #' @export
 prepare_ros_catalogue_lookups <- function(gear, form_version,
     sources_path = system.file("catalogues-sources.yaml", package = "ros.form.model", mustWork = TRUE)) {
@@ -43,152 +43,157 @@ prepare_ros_catalogue_lookups <- function(gear, form_version,
   form.model::prepare_form_catalogue_lookups(model, configuration)
 }
 
+ROS_CODE_LIST_MANIFEST_BASENAME <- "ros-catalogue"
+
+#' Read the ROS code-list manifest
+#'
+#' @param url Local directory or HTTP(S) base URL containing the ROS catalogue.
+#' @return A data frame of catalogue entries with publication metadata.
+#' @details Reads and verifies `ros-catalogue.yaml` and `ros-catalogue.csv`.
+#'   This function requires form.model 0.12.0. The code-list data files are
+#'   retrieved separately.
+#' @export
+read_ros_code_list_manifest <- function(url) {
+  if (utils::packageVersion("form.model") < "0.12.0") {
+    stop("Reading the ROS code-list manifest requires form.model 0.12.0 or later.", call. = FALSE)
+  }
+  source <- form.model::create_catalogue_source(url, manifest_basename = ROS_CODE_LIST_MANIFEST_BASENAME)
+  form.model::read_catalogue_manifest(source)
+}
+
+write_ros_code_list_manifest <- function(inventory, aliases, publication_directory) {
+  if (utils::packageVersion("form.model") < "0.12.0") {
+    stop("Writing the ROS code-list manifest requires form.model 0.12.0 or later.", call. = FALSE)
+  }
+  alias_columns <- c("table", "column", "alias", "canonical")
+  if (!is.data.frame(aliases) || !setequal(names(aliases), alias_columns)) {
+    stop("Supply aliases with columns: ", paste(alias_columns, collapse = ", "), call. = FALSE)
+  }
+  alias_filename <- paste0(ROS_CODE_LIST_MANIFEST_BASENAME, "-aliases.csv")
+  alias_path <- file.path(publication_directory, alias_filename)
+  inventory <- rbind(inventory, data.frame(
+    domain = "catalogue", id = "_aliases_", csv_path = alias_filename,
+    version = "", updated_at = ""
+  ))
+
+  stage <- file.path(publication_directory, ".write-ros-code-list-manifest")
+  if (!dir.create(stage, showWarnings = FALSE)) {
+    stop("Cannot stage the ROS catalogue in ", stage, call. = FALSE)
+  }
+  on.exit(unlink(stage, recursive = TRUE), add = TRUE)
+  tables_path <- tempfile(".ros-tables-", tmpdir = publication_directory, fileext = ".csv")
+  on.exit(unlink(tables_path), add = TRUE)
+  utils::write.csv(inventory, tables_path, row.names = FALSE, fileEncoding = "UTF-8")
+  previous <- if (file.exists(alias_path)) readBin(alias_path, "raw", file.size(alias_path))
+  tryCatch({
+    utils::write.csv(aliases, alias_path, row.names = FALSE, fileEncoding = "UTF-8")
+    form.model::create_catalogue(tables_path, manifest_basename = ROS_CODE_LIST_MANIFEST_BASENAME)
+  }, error = function(error) {
+    if (is.null(previous)) unlink(alias_path) else writeBin(previous, alias_path)
+    stop(error)
+  })
+}
+
+read_ros_catalogue_inventory <- function(catalogue, publication_directory, ids) {
+  catalogue <- as.data.frame(catalogue)
+  missing <- setdiff(ids, catalogue$id)
+  if (length(missing)) {
+    stop("Missing code-list metadata for: ", paste(missing, collapse = ", "), call. = FALSE)
+  }
+  selected <- catalogue[match(ids, catalogue$id), ]
+  if (anyNA(selected$version) || anyNA(selected$updated_at)) {
+    stop("The ROS code lists require a version and update date.", call. = FALSE)
+  }
+
+  find_csv <- function(domain, name) {
+    folder <- file.path("domain", domain, "codelists")
+    directory <- file.path(publication_directory, folder)
+    filename <- paste0(name, ".csv")
+    entries <- list.files(directory)
+    matches <- entries[tolower(entries) == tolower(filename)]
+    matches <- matches[!dir.exists(file.path(directory, matches))]
+    if (length(matches) != 1L) {
+      stop("Expected one exported CSV for ", file.path(folder, filename),
+           "; found ", length(matches), ".", call. = FALSE)
+    }
+    file.path(folder, matches)
+  }
+  paths <- mapply(find_csv, selected$domain, selected$cl_name, USE.NAMES = FALSE)
+  if (anyDuplicated(paths)) stop("Multiple code lists use the same publication path.", call. = FALSE)
+
+  data.frame(
+    domain = selected$domain, id = selected$id, csv_path = paths,
+    version = as.character(selected$version), updated_at = as.character(selected$updated_at)
+  )
+}
+
+#' Build the ROS code-list catalogue from exported CSVs
+#'
+#' @param catalogue Data frame of publication metadata with columns `id`,
+#'   `domain`, `cl_name`, `version` and `updated_at`.
+#' @param aliases Data frame with columns `table`, `column`, `alias` and
+#'   `canonical`. Only aliases for the required ROS lists are published.
+#' @param publication_directory Existing directory containing the exported CSVs.
+#' @details Selects the code lists used by all supported ROS forms and finds
+#'   each exported CSV under `domain/<domain>/codelists/`, preserving its name.
+#'   Writes `ros-catalogue-aliases.csv`, `ros-catalogue.csv` and
+#'   `ros-catalogue.yaml` in the publication directory. Requires form.model
+#'   0.12.0 or later.
+#' @return The publication directory, invisibly.
+#' @seealso [read_ros_code_list_manifest()]
+#' @export
+write_ros_catalogue <- function(catalogue, aliases, publication_directory) {
+  ids <- get_ros_catalogue_table_ids()$code_lists
+  inventory <- read_ros_catalogue_inventory(catalogue, publication_directory, ids)
+  ros_aliases <- aliases[aliases$table %in% ids, , drop = FALSE]
+  write_ros_code_list_manifest(inventory, ros_aliases, publication_directory)
+}
+
+#' List the catalogue tables required by ROS form models
+#'
+#' @inheritParams load_ros_catalogues
+#' @return A named list of sorted, unique table IDs grouped by catalogue.
+#'   Each catalogue's IDs are returned as a character vector.
+#' @details The IDs come from the model's field bindings. The call reads
+#'   the model definitions and needs no access to the catalogue data.
+#' @examples
+#' get_ros_catalogue_table_ids()$code_lists
+#' @export
+get_ros_catalogue_table_ids <- function(models = NULL) {
+  models <- select_ros_catalogue_models(models)
+  tables <- lapply(models, form.model::get_form_catalogue_table_ids)
+  catalogues <- sort(unique(unlist(lapply(tables, names), use.names = FALSE)), method = "radix")
+  stats::setNames(lapply(catalogues, function(catalogue) {
+    ids <- unlist(lapply(tables, `[[`, catalogue), use.names = FALSE)
+    sort(unique(ids), method = "radix")
+  }), catalogues)
+}
+
 #' Load searchable records from the ROS catalogues
 #' @inheritParams prepare_ros_catalogue_lookups
 #' @param models Optional list of models from [load_ros_form_model()]. By default,
 #'   use every gear and version included in this package.
-#' @return A named list of lookup indexes for [find_catalogue_records()].
+#' @return A named list of lookup indexes with table and alias provenance for search and validation.
 #' @details Shared tables are retrieved once per call using the configured cache.
 #' @export
 load_ros_catalogues <- function(models = NULL,
     sources_path = system.file("catalogues-sources.yaml", package = "ros.form.model", mustWork = TRUE)) {
   models <- select_ros_catalogue_models(models)
   configuration <- read_ros_catalogues_configuration(sources_path = sources_path, prompt = TRUE)
-  requirements <- lapply(models, form.model::get_form_catalogue_table_ids)
-  groups <- unique(unlist(lapply(requirements, names), use.names = FALSE))
-  tables <- list()
-  for (group in groups) {
-    ids <- unique(unlist(lapply(requirements, `[[`, group), use.names = FALSE))
-    source <- configuration$catalogues[[group]]$source
-    if (is.null(source)) stop("Missing catalogue source: ", group, call. = FALSE)
-    tables[[group]] <- form.model::load_catalogue_tables(ids, source)
-  }
-  lookups <- list()
-  for (model in models) {
-    prepared <- form.model::prepare_form_catalogue_lookups(model, configuration, catalogues = tables)
-    lookups[names(prepared$references)] <- prepared$references
-  }
-  lookups
+  form.model::prepare_form_catalogues(models, configuration)
 }
 
-# TODO: Move this function to form.model in a future release.
 #' Find records using a prepared catalogue lookup
 #' @param catalogues Result of [prepare_ros_catalogue_lookups()] or
 #'   [form.model::prepare_form_catalogue_lookups()], or a named list of
-#'   prepared lookups from [load_ros_catalogues()] or [read_ros_catalogue_snapshot()].
+#'   prepared lookups from [load_ros_catalogues()].
 #' @param lookup_key Full lookup key in the form `catalogue/table/column`.
 #' @param value One nonempty text value to find.
 #' @return A data frame with all matching records. If no records match, the
 #'   data frame has zero rows.
 #' @export
 find_catalogue_records <- function(catalogues, lookup_key, value) {
-  form.model::require_nonempty_string(lookup_key, "lookup_key")
-  form.model::require_nonempty_string(value, "value")
-  if (!is.list(catalogues))
-    stop("catalogues must contain prepared lookups.", call. = FALSE)
-  lookups <- catalogues[["references"]]
-  if (is.null(lookups)) lookups <- catalogues
-  index <- lookups[[lookup_key]]
-  if (is.null(index)) stop("Unknown catalogue lookup: ", lookup_key, call. = FALSE)
-  rows <- form.model::find_matching_row_indices(index, value)[[1L]]
-  index$data[rows, , drop = FALSE]
-}
-
-#' Prepare a verified ROS catalogue snapshot
-#' @param directory New output directory for the catalogue snapshot.
-#' @param code_lists,registries Catalogue sources to use when `sources_path`
-#'   is omitted. See [form.model::create_catalogue_source()].
-#' @param models Optional list of form models. Defaults to all gears and versions shipped with the package.
-#' @param configuration Lookup settings for explicit catalogue sources. Defaults
-#'   to the bundled settings.
-#' @param sources_path Path to `catalogues-sources.yaml` for both catalogues.
-#'   A missing registry password is requested through a secure prompt.
-#'   Defaults to the packaged sources when no source or configuration is supplied.
-#' @return The normalized snapshot directory path.
-#' @details Required tables retain their original bytes and relative paths. Each local
-#'   catalogue includes its checksums and only the aliases used by the selected
-#'   lookups. Frozen configuration uses local sources and contains no credentials.
-#'   The output is created after preparation succeeds and removed on write failure.
-#' @export
-prepare_ros_catalogue_snapshot <- function(directory, code_lists = NULL, registries = NULL, models = NULL,
-    configuration = read_ros_catalogues_configuration(), sources_path = NULL) {
-  form.model::require_nonempty_string(directory, "directory")
-  if (file.exists(directory)) stop("Output already exists: ", directory, call. = FALSE)
-  models <- select_ros_catalogue_models(models)
-  if (is.null(sources_path) && is.null(code_lists) && is.null(registries) && missing(configuration))
-    sources_path <- system.file("catalogues-sources.yaml", package = "ros.form.model", mustWork = TRUE)
-  if (!is.null(sources_path)) {
-    if (!is.null(code_lists) || !is.null(registries) || !missing(configuration))
-      stop("Use sources_path or supply catalogue sources and configuration explicitly.", call. = FALSE)
-    configuration <- read_ros_catalogues_configuration(sources_path = sources_path, prompt = TRUE)
-  } else {
-    configuration$catalogues$code_lists$source <- code_lists
-    configuration$catalogues$registries$source <- registries
-  }
-  form.model::write_form_catalogue_snapshot(models, configuration, directory)
-}
-
-#' Load shared ROS catalogue snapshots
-#' @param directory Snapshot folder containing the frozen catalogue settings and local tables.
-#' @param models List of selected form models, independent of validation plans.
-#' @return Named lookup_index objects for form.model::find_matching_row_indices(),
-#'   with rows, values, lookup settings and aliases. The provenance attribute records
-#'   saved table and alias file paths and their checksums.
-#' @details Character codes and duplicate registry rows are preserved. Missing
-#'   files, invalid checksums or missing lookup columns raise errors.
-#'   Every load verifies the snapshot files using a temporary cache, removed on exit.
-#' @export
-read_ros_catalogue_snapshot <- function(directory, models) {
-  directory <- normalizePath(directory, mustWork = TRUE)
-  configuration <- form.model::read_catalogues_snapshot_configuration(directory)
-  cache <- tempfile("ros-snapshot-")
-  on.exit(unlink(cache, recursive = TRUE), add = TRUE)
-  for (group in names(configuration$catalogues))
-    configuration$catalogues[[group]]$source$cache <- cache
-  models <- lapply(require_form_model_list(models), function(model) {
-    if (!is.null(attr(model, "reference_lookups", exact = TRUE))) resolve_ros_lookups(model)
-    else resolve_ros_lookups(model, configuration)
-  })
-  lookups <- list()
-  for (model in models) {
-    definitions <- attr(model, "reference_lookups", exact = TRUE)
-    for (id in names(definitions)) {
-      if (!is.null(lookups[[id]]) && !identical(lookups[[id]], definitions[[id]]))
-        stop("Conflicting frozen lookup definitions: ", id, call. = FALSE)
-      lookups[[id]] <- definitions[[id]]
-    }
-  }
-  if (!is.null(configuration)) {
-    for (id in names(lookups)) {
-      spec <- lookups[[id]]
-      saved <- configuration$catalogues[[spec$catalogue]]$tables[[spec$table]][[spec$name]]
-      if (is.null(saved) || !identical(saved, spec[intersect(c("matching", "ignore_case"), names(spec))]))
-        stop("Snapshot lookup differs from the prepared model: ", id, call. = FALSE)
-    }
-  }
-  refs <- list(); provenance <- list(); manifests <- list()
-  for (model in models) {
-    definition <- form.model::as_form_model(form.model::form_definition(model))
-    prepared <- form.model::prepare_form_catalogue_lookups(definition, configuration)
-    refs[names(prepared$references)] <- prepared$references
-    current <- attr(prepared$references, "provenance", exact = TRUE)
-    for (id in names(current)) {
-      lookup <- prepared$references[[id]]$lookup
-      source <- configuration$catalogues[[lookup$catalogue]]$source
-      if (is.null(manifests[[lookup$catalogue]])) {
-        manifest <- form.model::read_catalogue_manifest(source, offline = TRUE)
-        manifests[[lookup$catalogue]] <- stats::setNames(manifest$csv_path, manifest$id)
-      }
-      paths <- manifests[[lookup$catalogue]]
-      current[[id]]$path <- file.path(source$url, paths[[lookup$table]])
-      if (!is.null(current[[id]]$aliases))
-        current[[id]]$aliases$path <- file.path(source$url, paths[["_aliases_"]])
-    }
-    provenance[names(current)] <- current
-  }
-  attr(refs, "reference_lookups") <- lookups
-  attr(refs, "provenance") <- provenance
-  refs
+  form.model::find_catalogue_records(catalogues, lookup_key, value)
 }
 
 # Internal helpers ----------------------------------------------------------

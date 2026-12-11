@@ -1,13 +1,13 @@
 Package: ros.form.model
 Title: Versioned Regional Observer Scheme Forms and References
-Version: 0.6.0
+Version: 0.7.0
 Authors@R:
     person("Tony", "Chemit", role = c("aut", "cre", "cph"),
            email = "dev@tchemit.fr",
            comment = c(ORCID = "0009-0007-1802-5256", URL = "https://ultreia.io"))
 Description: Provides versioned Indian Ocean Tuna Commission Regional Observer
     Scheme form definitions for longline and purse-seine workbooks. Configures
-    catalogue lookups and prepares verified reference snapshots for use by
+    catalogue lookups and prepares searchable catalogue records for use by
     exporters, importers and validators.
 License: GPL-3
 URL: https://ultreia-io.github.io/ros.form.model/,
@@ -15,11 +15,11 @@ URL: https://ultreia-io.github.io/ros.form.model/,
 BugReports: https://github.com/ultreia-io/ros.form.model/issues
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: askpass, form.model (>= 0.11.0), form.tools (>= 0.5.1), readxl
+Imports: askpass, form.model (>= 0.12.0), form.tools (>= 0.5.1), readxl
 Suggests: knitr, openxlsx, pkgload, rmarkdown, testthat (>= 3.0.0)
 VignetteBuilder: knitr
-Remotes: ultreia-io/form.model@0.11.0,
-    ultreia-io/form.tools@0.5.1
+Remotes: ultreia-io/form.model@*release,
+    ultreia-io/form.tools@*release
 Config/testthat/edition: 3
 Config/Needs/coverage: covr, xml2
 Roxygen: list(markdown = TRUE)

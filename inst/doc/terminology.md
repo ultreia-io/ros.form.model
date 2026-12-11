@@ -37,7 +37,7 @@
 | Catalogue binding  | The catalogue, table and lookup used by a field.                     |
 | Lookup             | A table column and its matching settings.                            |
 | Alias              | An alternate value mapped to a canonical value in a catalogue table. |
-| Catalogue snapshot | Saved catalogue tables and lookup settings for reuse by consumers.   |
+| Prepared catalogues | Searchable records, aliases and lookup settings that can be saved together in an RDS file. |
 | Provenance         | The recorded source paths and checksums of catalogue data.           |
 
 ROS code lists and registries are catalogues. The form model declares the

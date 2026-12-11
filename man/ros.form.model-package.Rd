@@ -7,7 +7,7 @@
 \title{Versioned Regional Observer Scheme Forms and References}
 \description{
 Provides longline and purse-seine form definitions, catalogue lookup
-settings and verified reference snapshots for consumers.
+settings and prepared catalogue records for consumers.
 }
 \seealso{
 Useful links:

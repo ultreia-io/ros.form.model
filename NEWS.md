@@ -1,3 +1,16 @@
+# ros.form.model 0.7.0
+
+* [dependencies] Require form.model 0.12.0.
+* [feature] Save and reuse prepared ROS catalogues as RDS files.
+* [feature] Build the ROS code-list catalogue with `write_ros_catalogue()`.
+* [feature] Read the ROS code-list manifest with `read_ros_code_list_manifest()`.
+* [feature] List the catalogue tables required by ROS models with `get_ros_catalogue_table_ids()`.
+* [catalogues] Use official IOTC catalogue sources by default.
+* [catalogues] Provide separate Ultreia.io sources and caches.
+* [models] Use `refs_biology.all_species` for species lookups.
+* [models] Move trip ID patterns to the `pattern_warning` rule in ros.form.validation.
+* [docs] Update the guides to use the official IOTC catalogues.
+
 # ros.form.model 0.6.0
 
 * [dependencies] Require form.model 0.11.0.
