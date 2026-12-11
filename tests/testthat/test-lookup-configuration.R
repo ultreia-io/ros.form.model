@@ -121,9 +121,29 @@ test_that("the package ships hosted catalogue source settings", {
   settings <- read_ros_catalogues_configuration(sources_path = path)
   expect_named(settings$catalogues, c("code_lists", "registries"))
   expect_identical(settings$catalogues$code_lists$source$url,
-    "https://ros.ultreia.io/references/code_lists/")
+    "https://data.iotc.org/reference/latest/")
   expect_identical(settings$catalogues$registries$source$url,
+    "https://data.iotc.org/ros/registries/")
+  expect_identical(settings$catalogues$code_lists$source$manifest_basename, "ros-catalogue")
+  expect_identical(settings$catalogues$code_lists$source$cache,
+    path.expand("~/.cache/ros.form.model/iotc/code_lists"))
+  expect_identical(settings$catalogues$registries$source$cache,
+    path.expand("~/.cache/ros.form.model/iotc/registries"))
+
+  alternative <- read_ros_catalogues_configuration(
+    sources_path = file.path(dirname(path), "catalogues-sources-ultreiaio.yaml"))
+  expect_identical(alternative$catalogues$code_lists$source$url,
+    "https://ros.ultreia.io/references/code_lists/")
+  expect_identical(alternative$catalogues$registries$source$url,
     "https://ros.ultreia.io/references/registries/")
+  expect_identical(alternative$catalogues$code_lists$source$manifest_basename, "ros-catalogue")
+  expect_identical(alternative$catalogues$code_lists$source$cache,
+    path.expand("~/.cache/ros.form.model/ultreiaio/code_lists"))
+  expect_identical(alternative$catalogues$registries$source$cache,
+    path.expand("~/.cache/ros.form.model/ultreiaio/registries"))
+  expect_identical(alternative$catalogues$registries$source$headers,
+    settings$catalogues$registries$source$headers)
+
   expect_null(settings$catalogues$code_lists$source$headers)
   headers <- settings$catalogues$registries$source$headers
   expect_named(headers, "Authorization")
