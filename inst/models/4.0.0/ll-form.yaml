@@ -21,7 +21,7 @@ sheets:
     layout: {kind: table, start_row: 5}
     primary_key: [observed_trip_id]
     fields:
-      observed_trip_id: {type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])/[^/[:space:]]+/[^/[:space:]]+/LL$'}
+      observed_trip_id: {type: string}
       observer_identification_iotc_id: {mandatory: true, type: string, reference: {catalogue: registries, table: ros_meta.observer, lookup: iotc_observer_identifier}}
       observer_identification_full_name: {type: string, reference: {catalogue: registries, table: ros_meta.observer, lookup: full_name, severity: warning}}
       observer_trip_details_embarkation_in_port_country: {type: string, reference: {catalogue: code_lists, table: refs_admin.countries, lookup: code}}
