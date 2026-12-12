@@ -25,8 +25,7 @@ Build the ROS code-list catalogue from exported CSVs
 Selects the code lists used by all supported ROS forms and finds
 each exported CSV under \verb{domain/<domain>/codelists/}, preserving its name.
 Writes \code{ros-catalogue-aliases.csv}, \code{ros-catalogue.csv} and
-\code{ros-catalogue.yaml} in the publication directory. Requires form.model
-0.12.0 or later.
+\code{ros-catalogue.yaml} in the publication directory.
 }
 \seealso{
 \code{\link[=read_ros_code_list_manifest]{read_ros_code_list_manifest()}}
