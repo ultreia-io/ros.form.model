@@ -14,7 +14,6 @@ test_that("the inventory preserves the exported CSV name and selects requested I
 })
 
 test_that("the ROS writer registers aliases and preserves them on a failed update", {
-  skip_if_not_installed("form.model", minimum_version = "0.12.0")
   directory <- tempfile()
   dir.create(directory)
   on.exit(unlink(directory, recursive = TRUE))
@@ -25,9 +24,12 @@ test_that("the ROS writer registers aliases and preserves them on a failed updat
   write_ros_code_list_manifest(inventory, aliases, directory)
   manifest <- read_ros_code_list_manifest(directory)
   expect_setequal(manifest$id, c("stations", "_aliases_"))
-  alias_path <- file.path(directory, manifest$csv_path[manifest$id == "_aliases_"])
+  alias_entry <- manifest[manifest$id == "_aliases_", ]
+  expect_identical(alias_entry$csv_path, "ros-catalogue-aliases.csv")
+  alias_path <- file.path(directory, alias_entry$csv_path)
   expect_equal(utils::read.csv(alias_path, colClasses = "character"), aliases)
   previous <- form.model::compute_file_sha256(alias_path)
+  expect_identical(alias_entry$sha256, previous)
   inventory$csv_path <- "missing.csv"
   expect_error(write_ros_code_list_manifest(inventory, aliases[0, ], directory))
   expect_identical(form.model::compute_file_sha256(alias_path), previous)
@@ -35,7 +37,6 @@ test_that("the ROS writer registers aliases and preserves them on a failed updat
 })
 
 test_that("the ROS manifest reader selects the named manifest and verifies it", {
-  skip_if_not_installed("form.model", minimum_version = "0.12.0")
   directory <- tempfile("ros-manifest-")
   dir.create(directory)
   on.exit(unlink(directory, recursive = TRUE))

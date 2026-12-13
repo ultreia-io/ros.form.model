@@ -1,3 +1,11 @@
+# ros.form.model 0.8.0
+
+* [dependencies] Require form.model 0.14.0.
+* [catalogues] Register catalogue aliases through `form.model::create_catalogue()`.
+* [models] Report invalid trip ID formats as warnings for LL and PS forms from 4.0.0 to 4.2.0.
+* [ci] Reuse the checked package across platform checks, site builds and releases.
+* [docs] Document the CI workflows.
+
 # ros.form.model 0.7.0
 
 * [dependencies] Require form.model 0.12.0.

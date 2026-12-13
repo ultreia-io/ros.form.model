@@ -50,31 +50,20 @@ ROS_CODE_LIST_MANIFEST_BASENAME <- "ros-catalogue"
 #' @param url Local directory or HTTP(S) base URL containing the ROS catalogue.
 #' @return A data frame of catalogue entries with publication metadata.
 #' @details Reads and verifies `ros-catalogue.yaml` and `ros-catalogue.csv`.
-#'   This function requires form.model 0.12.0. The code-list data files are
-#'   retrieved separately.
+#'   The code-list data files are retrieved separately.
 #' @export
 read_ros_code_list_manifest <- function(url) {
-  if (utils::packageVersion("form.model") < "0.12.0") {
-    stop("Reading the ROS code-list manifest requires form.model 0.12.0 or later.", call. = FALSE)
-  }
   source <- form.model::create_catalogue_source(url, manifest_basename = ROS_CODE_LIST_MANIFEST_BASENAME)
   form.model::read_catalogue_manifest(source)
 }
 
 write_ros_code_list_manifest <- function(inventory, aliases, publication_directory) {
-  if (utils::packageVersion("form.model") < "0.12.0") {
-    stop("Writing the ROS code-list manifest requires form.model 0.12.0 or later.", call. = FALSE)
-  }
   alias_columns <- c("table", "column", "alias", "canonical")
   if (!is.data.frame(aliases) || !setequal(names(aliases), alias_columns)) {
     stop("Supply aliases with columns: ", paste(alias_columns, collapse = ", "), call. = FALSE)
   }
   alias_filename <- paste0(ROS_CODE_LIST_MANIFEST_BASENAME, "-aliases.csv")
   alias_path <- file.path(publication_directory, alias_filename)
-  inventory <- rbind(inventory, data.frame(
-    domain = "catalogue", id = "_aliases_", csv_path = alias_filename,
-    version = "", updated_at = ""
-  ))
 
   stage <- file.path(publication_directory, ".write-ros-code-list-manifest")
   if (!dir.create(stage, showWarnings = FALSE)) {
@@ -87,7 +76,8 @@ write_ros_code_list_manifest <- function(inventory, aliases, publication_directo
   previous <- if (file.exists(alias_path)) readBin(alias_path, "raw", file.size(alias_path))
   tryCatch({
     utils::write.csv(aliases, alias_path, row.names = FALSE, fileEncoding = "UTF-8")
-    form.model::create_catalogue(tables_path, manifest_basename = ROS_CODE_LIST_MANIFEST_BASENAME)
+    form.model::create_catalogue(tables_path, manifest_basename = ROS_CODE_LIST_MANIFEST_BASENAME,
+                                 aliases_path = alias_filename)
   }, error = function(error) {
     if (is.null(previous)) unlink(alias_path) else writeBin(previous, alias_path)
     stop(error)
@@ -137,8 +127,7 @@ read_ros_catalogue_inventory <- function(catalogue, publication_directory, ids) 
 #' @details Selects the code lists used by all supported ROS forms and finds
 #'   each exported CSV under `domain/<domain>/codelists/`, preserving its name.
 #'   Writes `ros-catalogue-aliases.csv`, `ros-catalogue.csv` and
-#'   `ros-catalogue.yaml` in the publication directory. Requires form.model
-#'   0.12.0 or later.
+#'   `ros-catalogue.yaml` in the publication directory.
 #' @return The publication directory, invisibly.
 #' @seealso [read_ros_code_list_manifest()]
 #' @export

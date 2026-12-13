@@ -17,6 +17,5 @@ Read the ROS code-list manifest
 }
 \details{
 Reads and verifies \code{ros-catalogue.yaml} and \code{ros-catalogue.csv}.
-This function requires form.model 0.12.0. The code-list data files are
-retrieved separately.
+The code-list data files are retrieved separately.
 }

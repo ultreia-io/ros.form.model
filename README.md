@@ -1,11 +1,11 @@
 # ros.form.model
 
-[![Build](https://img.shields.io/github/actions/workflow/status/ultreia-io/ros.form.model/Build.yaml?branch=develop&label=Build&logo=githubactions&logoColor=white)](https://github.com/ultreia-io/ros.form.model/actions/workflows/Build.yaml?query=branch%3Adevelop)
+[![Build](https://img.shields.io/github/actions/workflow/status/ultreia-io/ros.form.model/R-CMD-check-linux-release.yaml?branch=develop&label=Build&logo=githubactions&logoColor=white)](https://github.com/ultreia-io/ros.form.model/actions/workflows/R-CMD-check-linux-release.yaml?query=branch%3Adevelop)
 [![Website](https://img.shields.io/badge/website-documentation-blue?logo=readthedocs&logoColor=white)](https://ultreia-io.github.io/ros.form.model/index.html)
 [![License](https://img.shields.io/badge/license-GPL--3-blue?logo=gnu&logoColor=white)](https://github.com/ultreia-io/ros.form.model/blob/main/LICENSE)
 
-[![Latest release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Fultreia-io%2Fros.form.model%2Freleases%2Flatest&query=%24.tag_name&label=Latest%20release&color=blue&logo=github&logoColor=white)](https://github.com/ultreia-io/ros.form.model/releases/latest)
-![CRAN release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcrandb.r-pkg.org%2Fros.form.model&query=%24.Version&label=CRAN%20release&color=brightgreen&logo=r&logoColor=white)
+[![Latest release](https://img.shields.io/github/v/release/ultreia-io/ros.form.model?sort=date&label=Latest%20release&color=blue&logo=github&logoColor=white)](https://github.com/ultreia-io/ros.form.model/releases/latest)
+[![CRAN release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcrandb.r-pkg.org%2Fros.form.model&query=%24.Version&label=CRAN%20release&color=brightgreen&logo=r&logoColor=white)](https://CRAN.R-project.org/package=ros.form.model)
 
 [![Coverage develop](https://img.shields.io/codecov/c/github/ultreia-io/ros.form.model/develop?label=coverage%20develop&logo=codecov)](https://app.codecov.io/gh/ultreia-io/ros.form.model/tree/develop)
 [![Coverage main](https://img.shields.io/codecov/c/github/ultreia-io/ros.form.model/main?label=coverage%20main&logo=codecov)](https://app.codecov.io/gh/ultreia-io/ros.form.model/tree/main)
@@ -85,6 +85,7 @@ library(ros.form.model)
 * [Function reference](https://ultreia-io.github.io/ros.form.model/reference/index.html).
 * [Contributing](https://ultreia-io.github.io/ros.form.model/CONTRIBUTING.html).
 * [Maintainer guide](https://ultreia-io.github.io/ros.form.model/DEVELOPMENT.html).
+* [CI workflows](https://ultreia-io.github.io/ros.form.model/CI.html).
 
 ## Related packages
 
